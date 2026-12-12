@@ -1,8 +1,8 @@
 window.changelog = {
   id: "changelog-modal",
   data: {
-    version: "v1.1.7",
-    changes: ["dub_subtitles", "hard_subtitles", "fixes"],
+    version: "v1.2.0",
+    changes: ["subtitles", "subtitle_settings", "player", "fixes"],
     contributors: ["stationgithub"],
   },
 
