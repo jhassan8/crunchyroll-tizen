@@ -363,6 +363,7 @@ window.languages = {
       languages: {
         audios: "Audios",
         subtitles: "Subtitles",
+        cr_en: "English (over this audio)",
       },
     },
     settings: {
@@ -440,6 +441,7 @@ window.languages = {
       languages: {
         audios: "Audios",
         subtitles: "Subtítulos",
+        cr_en: "Inglés (sobre este audio)",
       },
     },
     settings: {

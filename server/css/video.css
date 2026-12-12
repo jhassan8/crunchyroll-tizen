@@ -464,3 +464,21 @@
 #video-screen #skip-intro i {
   margin-right: 15px;
 }
+
+#video-screen #subtitle-overlay {
+  display: none;
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 8%;
+  z-index: 3;
+  pointer-events: none;
+  text-align: center;
+  color: #fff;
+  font-size: 3.4vh;
+  font-weight: 700;
+  line-height: 1.35;
+  text-shadow: 0 0 6px #000, 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000,
+    -2px -2px 0 #000;
+  white-space: pre-wrap;
+}

@@ -17,20 +17,23 @@ window.translate = {
   },
 
   go: function (key, params) {
-    var keys = key.split(".");
-    var text = key;
-    try {
-      var text = keys.reduce((obj, i) => obj[i], languages[translate.lang]);
-      text = params ? translate.withParams(text, params) : text;
-    } catch (error) {
-      try {
-        var text = keys.reduce((obj, i) => obj[i], languages["en"]);
-        text = params ? translate.withParams(text, params) : text;
-      } catch (error) {
-        console.log('no translate for ' + key)
-      }
+    var text = translate.lookup(languages[translate.lang], key);
+    if (typeof text !== "string") {
+      text = translate.lookup(languages["en"], key);
     }
-    return text || key;
+    if (typeof text !== "string") {
+      console.log("no translate for " + key);
+      return key;
+    }
+    return params ? translate.withParams(text, params) : text;
+  },
+
+  lookup: function (language, key) {
+    try {
+      return key.split(".").reduce((obj, i) => obj[i], language);
+    } catch (error) {
+      return undefined;
+    }
   },
 
   withParams: function (message, params) {
