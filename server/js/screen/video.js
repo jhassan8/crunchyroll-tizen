@@ -136,10 +136,7 @@ window.video = {
         <i class="fa-solid fa-forward"></i>
         ${translate.go("video.skip")}
       </div>
-      <div id="subtitle-overlay">
-        <div id="subtitle-overlay-en"></div>
-        <div id="subtitle-overlay-ja"></div>
-      </div>
+      <div id="subtitle-overlay"></div>
 
       <div class="settings-slide">
         <div id="languages-content">
@@ -391,13 +388,19 @@ window.video = {
             video.audios = data.versions.map((element) => ({
               name: element.audio_locale,
               id: element.guid,
+              original: element.original,
             }));
           }
 
+          video.isDub = subtitleTranslate.isDub(
+            video.audios,
+            item.id,
+            video.audio
+          );
+
           if (!forceSubtitle) {
-            var isDub = video.audio && String(video.audio).indexOf("ja") !== 0;
-            if (isDub) {
-              video.subtitle = "CR-EN";
+            if (video.isDub && subtitleTranslate.isDefault(data.hardSubs)) {
+              video.subtitle = subtitleTranslate.id;
             } else {
               video.subtitle = data.hardSubs[session.storage.account.language]
                 ? session.storage.account.language
@@ -419,11 +422,13 @@ window.video = {
             : [];
 
           video.subtitles.unshift({ name: "Disabled", url: data.url });
-          video.subtitles.push({
-            name: "CR-EN",
-            url: data.url,
-            overlay: "official-en",
-          });
+          if (video.isDub) {
+            video.subtitles.push({
+              name: subtitleTranslate.id,
+              url: data.url,
+              overlay: true,
+            });
+          }
           var subtitleIndex = video.subtitles.findIndex(
             (e) => e.name === video.subtitle
           );
@@ -434,7 +439,6 @@ window.video = {
           var selectedSub = video.subtitles[subtitleIndex];
           if (selectedSub.overlay) {
             subtitleTranslate.start({
-              mode: selectedSub.overlay,
               playData: data,
               versions: video.audios,
               episodeId: item.id,
@@ -553,13 +557,20 @@ window.video = {
     video.subtitles.forEach((element) => {
       subtitles += `<li class="option${
         element.name === video.subtitle ? " active" : ""
-      }">${session.languages.subtitles[element.name] || element.name}</li>`;
+      }">${
+        element.overlay
+          ? translate.go("video.languages.cr_en")
+          : session.languages.subtitles[element.name]
+      }</li>`;
     });
 
     document.getElementById("subtitles").innerHTML = subtitles;
   },
 
   changeSubtitle: function (index) {
+    if (video.isDub) {
+      subtitleTranslate.remember(!!video.subtitles[index].overlay);
+    }
     video.play(
       {
         id: video.episode,
