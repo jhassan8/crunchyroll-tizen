@@ -77,10 +77,6 @@ window.mapper = {
     var item = response.data[0];
     return {
       id: item.panel.id,
-      stream: item.panel.streams_link.substr(
-        item.panel.streams_link.indexOf("/videos/") + 8,
-        9
-      ),
       serie: item.panel.episode_metadata.series_title,
       episode: item.panel.title,
       season_number: item.panel.episode_metadata.season_number || 0,

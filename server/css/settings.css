@@ -25,6 +25,7 @@
   padding: 0 50px;
   width: 40%;
   position: relative;
+  overflow: hidden;
 }
 
 #settings-screen .content .container-mid::after {
@@ -88,4 +89,8 @@
 #settings-screen .content .container .list-active {
   height: 100%;
   margin: 0;
+}
+
+#settings-screen #settings-menu {
+  margin-top: 0;
 }

@@ -157,7 +157,13 @@ window.home_details = {
 
         switch (current) {
           case 0:
-            video.init(home_details.data.continue);
+            // Without an episode to resume (still loading or not offered),
+            // show the episode list instead of opening an empty player.
+            if (home_details.data.continue && home_details.data.continue.id) {
+              video.init(home_details.data.continue);
+            } else {
+              home_episodes.init(home_details.data.this);
+            }
             break;
           case 1:
             loading.start();

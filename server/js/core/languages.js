@@ -363,7 +363,15 @@ window.languages = {
       languages: {
         audios: "Audios",
         subtitles: "Subtitles",
-        cr_en: "English (over this audio)",
+        off: "Off",
+        signs: "{language} · signs only",
+        cc: "{language} · CC",
+      },
+      error: {
+        rate_limit: "Crunchyroll received too many requests from this account. Wait a few minutes and try again.",
+        streams: "Too many videos are playing on this account. Stop one and try again.",
+        premium: "Your Crunchyroll plan does not include this video.",
+        generic: "This video could not be played. Try again later.",
       },
     },
     settings: {
@@ -375,6 +383,19 @@ window.languages = {
         video_quality: "Video Quality",
         mature: "Mature Content",
         about: "About",
+        subtitle_render: "Subtitle source",
+        subtitle_size: "Subtitle size",
+        subtitle_background: "Subtitle background",
+      },
+      subtitles: {
+        render_hard: "Built into the video when available",
+        render_app: "Always drawn by the app",
+        size_S: "Small",
+        size_M: "Medium",
+        size_L: "Large",
+        background_none: "None",
+        background_semi: "Semi-transparent",
+        background_solid: "Solid",
       },
     },
     lists: {
@@ -390,17 +411,21 @@ window.languages = {
       github: "Report problems or follow the project: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Thanks to {names} for contributing to this version.",
       changes: {
-        dub_subtitles: {
-          title: "English subtitles on dubs",
-          description: "Dubbed episodes can show the official English subtitles over the dub. Choose “English (over this audio)” in the player's subtitle menu.",
+        subtitles: {
+          title: "Subtitles in every language",
+          description: "Dubbed episodes can show full subtitles in any language, not only English. Each language appears once, next to its signs-only and CC versions, and the player remembers your choice.",
         },
-        hard_subtitles: {
-          title: "Your subtitles stay the same",
-          description: "Subtitles in your language are still the default, and the player remembers your choice for the next episodes.",
+        subtitle_settings: {
+          title: "Subtitle settings",
+          description: "Choose in Settings whether subtitles come built into the video or drawn by the app, and the size and background of drawn subtitles.",
+        },
+        player: {
+          title: "Player improvements",
+          description: "Subtitles no longer appear twice or over the controls, and move up while the controls are shown. The audio menu marks the language you are listening to.",
         },
         fixes: {
           title: "Fixes",
-          description: "Missing translations now show in English instead of an internal name.",
+          description: "“Continue” plays the right episode again, and the player explains when a video cannot be played.",
         },
       },
     },
@@ -460,7 +485,15 @@ window.languages = {
       languages: {
         audios: "Audios",
         subtitles: "Subtítulos",
-        cr_en: "Inglés (sobre este audio)",
+        off: "Desactivados",
+        signs: "{language} · solo carteles",
+        cc: "{language} · CC",
+      },
+      error: {
+        rate_limit: "Crunchyroll recibió demasiadas solicitudes de esta cuenta. Espera unos minutos y vuelve a intentarlo.",
+        streams: "Hay demasiados videos reproduciéndose en esta cuenta. Detén uno y vuelve a intentarlo.",
+        premium: "Tu plan de Crunchyroll no incluye este video.",
+        generic: "No se pudo reproducir este video. Inténtalo más tarde.",
       },
     },
     settings: {
@@ -472,6 +505,19 @@ window.languages = {
         video_quality: "Calidad del video",
         mature: "Contenido para adultos",
         about: "Acerca de",
+        subtitle_render: "Fuente de subtítulos",
+        subtitle_size: "Tamaño de subtítulos",
+        subtitle_background: "Fondo de subtítulos",
+      },
+      subtitles: {
+        render_hard: "Integrados en el video si están disponibles",
+        render_app: "Siempre dibujados por la app",
+        size_S: "Pequeño",
+        size_M: "Mediano",
+        size_L: "Grande",
+        background_none: "Ninguno",
+        background_semi: "Semitransparente",
+        background_solid: "Sólido",
       },
     },
     lists: {
@@ -487,17 +533,21 @@ window.languages = {
       github: "Reporta problemas o sigue el proyecto: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Gracias a {names} por contribuir en esta versión.",
       changes: {
-        dub_subtitles: {
-          title: "Subtítulos en inglés en los doblajes",
-          description: "Los episodios doblados pueden mostrar los subtítulos oficiales en inglés sobre el doblaje. Elige “Inglés (sobre este audio)” en el menú de subtítulos del reproductor.",
+        subtitles: {
+          title: "Subtítulos en todos los idiomas",
+          description: "Los episodios doblados pueden mostrar subtítulos completos en cualquier idioma, no solo en inglés. Cada idioma aparece una vez, junto a sus versiones de solo carteles y CC, y el reproductor recuerda tu elección.",
         },
-        hard_subtitles: {
-          title: "Tus subtítulos siguen igual",
-          description: "Los subtítulos en tu idioma siguen siendo los predeterminados, y el reproductor recuerda tu elección para los siguientes episodios.",
+        subtitle_settings: {
+          title: "Configuración de subtítulos",
+          description: "Elige en Configuración si los subtítulos vienen integrados en el video o dibujados por la app, y el tamaño y fondo de los dibujados.",
+        },
+        player: {
+          title: "Mejoras del reproductor",
+          description: "Los subtítulos ya no aparecen duplicados ni por encima de los controles, y suben mientras se muestran los controles. El menú de audio marca el idioma que estás escuchando.",
         },
         fixes: {
           title: "Correcciones",
-          description: "Las traducciones que faltan ahora se muestran en inglés en lugar de un nombre interno.",
+          description: "“Continuar” vuelve a reproducir el episodio correcto, y el reproductor avisa cuando un video no se puede reproducir.",
         },
       },
     },

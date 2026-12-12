@@ -37,8 +37,17 @@ window.video = {
   ],
   aspects: ["expand", "compress", "crop-simple"],
   aspect: 0,
-  subtitles: [],
+  subtitleEntries: [],
   subtitle: null,
+  subtitleRequest: 0,
+  pendingSubtitle: null,
+  forceHard: null,
+  isDub: false,
+  original: null,
+  originalLoading: false,
+  playData: null,
+  cleanUrl: null,
+  streamUrl: null,
   audios: [],
   audio: null,
   intro: null,
@@ -97,6 +106,7 @@ window.video = {
     <div class="content">
       <img id="background" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
       <video id="videoplayer" style="width:100%; height:100%;"></video>
+      <div id="subtitle-overlay"></div>
       <div class="osd" id="osd">
         <div class="player-settings">
           <div id="setting-options">
@@ -136,7 +146,7 @@ window.video = {
         <i class="fa-solid fa-forward"></i>
         ${translate.go("video.skip")}
       </div>
-      <div id="subtitle-overlay"></div>
+      <div id="video-error"></div>
 
       <div class="settings-slide">
         <div id="languages-content">
@@ -171,9 +181,8 @@ window.video = {
     video.streams = [];
     video.speed.state = false;
     video.speed.active = 1;
-    if (window.subtitleTranslate) {
-      subtitleTranslate.stop();
-    }
+    video.subtitleRequest++;
+    subtitleRenderer.stop();
   },
 
   keyDown: function (event) {
@@ -378,6 +387,7 @@ window.video = {
       },
       success: function (data) {
         video.token = data.token;
+        video.hideError();
         video.stopNext();
         video.setSkipIntro(item.id);
         video.next.shown = false;
@@ -385,71 +395,77 @@ window.video = {
           video.audio = data.audioLocale;
           video.audios = [{ name: video.audio, id: item.id }];
           if (data.versions) {
-            video.audios = data.versions.map((element) => ({
-              name: element.audio_locale,
-              id: element.guid,
-              original: element.original,
-            }));
+            // One entry per language: some episodes list two versions with
+            // the same audio. Keep the one playing, else the first.
+            var seen = {};
+            video.audios = [];
+            data.versions.forEach(function (element) {
+              var version = {
+                name: element.audio_locale,
+                id: element.guid,
+                original: element.original,
+              };
+              if (seen[version.name] === undefined) {
+                seen[version.name] = video.audios.length;
+                video.audios.push(version);
+              } else if (version.id === item.id) {
+                video.audios[seen[version.name]] = version;
+              }
+            });
           }
 
-          video.isDub = subtitleTranslate.isDub(
+          video.isDub = subtitleSources.isDub(
             video.audios,
             item.id,
             video.audio
           );
-
-          if (!forceSubtitle) {
-            if (video.isDub && subtitleTranslate.isDefault(data.hardSubs)) {
-              video.subtitle = subtitleTranslate.id;
-            } else {
-              video.subtitle = data.hardSubs[session.storage.account.language]
-                ? session.storage.account.language
-                : "Disabled";
-              video.subtitle =
-                video.subtitle === "Disabled" &&
-                data.hardSubs[session.storage.account.audio]
-                  ? session.storage.account.audio
-                  : video.subtitle;
-            }
-          } else {
-            video.subtitle = forceSubtitle;
-          }
-          video.subtitles = data.hardSubs
-            ? Object.keys(data.hardSubs).map((element) => ({
-                name: element,
-                url: data.hardSubs[element].url,
-              }))
-            : [];
-
-          video.subtitles.unshift({ name: "Disabled", url: data.url });
+          video.cleanUrl = data.url;
+          video.playData = data;
+          video.original = null;
+          video.originalLoading = video.isDub;
+          video.subtitleEntries = [];
+          var request = ++video.subtitleRequest;
           if (video.isDub) {
-            video.subtitles.push({
-              name: subtitleTranslate.id,
-              url: data.url,
-              overlay: true,
+            // Full subtitles for a dub come from the original version. With
+            // a cached copy this answers at once; otherwise the menu fills
+            // in when it arrives.
+            subtitleSources.loadOriginal(video.audios, item.id, function (groups) {
+              if (request !== video.subtitleRequest) {
+                return;
+              }
+              video.original = groups;
+              video.originalLoading = false;
+              if (video.subtitleEntries.length) {
+                video.refreshSubtitles();
+              }
             });
-          }
-          var subtitleIndex = video.subtitles.findIndex(
-            (e) => e.name === video.subtitle
-          );
-          if (subtitleIndex < 0) {
-            subtitleIndex = 0;
           }
 
-          var selectedSub = video.subtitles[subtitleIndex];
-          if (selectedSub.overlay) {
-            subtitleTranslate.start({
-              playData: data,
-              versions: video.audios,
-              episodeId: item.id,
-            });
-          } else {
-            subtitleTranslate.stop();
-          }
+          var entries = subtitleSources.entries(data, video.isDub, video.original);
+          video.subtitleEntries = entries;
+          var wanted = forceSubtitle || subtitleSources.remembered(video.isDub);
+          var key =
+            forceSubtitle && subtitleSources.find(entries, forceSubtitle)
+              ? forceSubtitle
+              : subtitleSources.initialKey(entries, video.isDub);
+          video.pendingSubtitle =
+            wanted && video.originalLoading && !subtitleSources.find(entries, wanted)
+              ? wanted
+              : null;
+          // Waiting for a remembered full-subtitle choice: start on the clean
+          // stream so it can be drawn as soon as the file list arrives.
+          var entry = video.pendingSubtitle
+            ? entries[0]
+            : subtitleSources.find(entries, key) || entries[0];
+          var source = subtitleSources.resolve(entry, video.forceHard === entry.key);
+          video.forceHard = null;
+          video.subtitle = entry.key;
+          video.streamUrl = source.type === "hard" ? source.url : data.url;
+          video.showSubtitleSource(entry, source);
 
           player.play(
             { token: data.token, id: item.id },
-            selectedSub.url,
+            video.streamUrl,
             item.playhead === item.duration ? 0 : item.playhead,
             noplay
           );
@@ -474,8 +490,35 @@ window.video = {
         video.stopNext();
         video.next.shown = false;
         console.log(error);
+        video.showError(error);
       },
     });
+  },
+
+  showError: function (error) {
+    var element = document.getElementById("video-error");
+    if (!element) {
+      return;
+    }
+    var code = String((error && (error.error || error.code)) || "");
+    var reason = String((error && error.reason) || "");
+    var key = "video.error.generic";
+    if (code === "4294" || /too many requests/i.test(reason)) {
+      key = "video.error.rate_limit";
+    } else if (/TOO_MANY_ACTIVE_STREAMS/i.test(code + " " + reason)) {
+      key = "video.error.streams";
+    } else if (/subscription|premium/i.test(code + " " + reason)) {
+      key = "video.error.premium";
+    }
+    element.textContent = translate.go(key);
+    element.style.display = "block";
+  },
+
+  hideError: function () {
+    var element = document.getElementById("video-error");
+    if (element) {
+      element.style.display = "none";
+    }
   },
 
   setSkipIntro: function (id) {
@@ -530,10 +573,12 @@ window.video = {
   setAudios: function () {
     $("#audios li").remove();
     var audios = "";
+    // Match by version id: the stream reports some locales differently
+    // (es-LA) from the version list (es-419).
     video.audios.forEach((element, index) => {
       audios += `<li class="option${
-        element.name === video.audio ? " active selected" : ""
-      }">${session.languages.audios[element.name]}</li>`;
+        element.id === video.episode ? " active selected" : ""
+      }">${session.languages.audios[element.name] || element.name}</li>`;
     });
 
     document.getElementById("audios").innerHTML = audios;
@@ -552,25 +597,60 @@ window.video = {
   },
 
   setSubtitles: function () {
-    $("#subtitles").html("");
-    var subtitles = "";
-    video.subtitles.forEach((element) => {
-      subtitles += `<li class="option${
-        element.name === video.subtitle ? " active" : ""
-      }">${
-        element.overlay
-          ? translate.go("video.languages.cr_en")
-          : session.languages.subtitles[element.name]
-      }</li>`;
-    });
-
-    document.getElementById("subtitles").innerHTML = subtitles;
+    var list = document.getElementById("subtitles");
+    if (!list) {
+      return;
+    }
+    var focused = $("#subtitles li.selected").attr("data-key");
+    list.innerHTML = video.subtitleEntries
+      .map(
+        (entry) =>
+          `<li class="option${entry.key === video.subtitle ? " active" : ""}${
+            entry.key === focused ? " selected" : ""
+          }" data-key="${entry.key}">${subtitleSources.label(entry)}</li>`
+      )
+      .join("");
   },
 
   changeSubtitle: function (index) {
-    if (video.isDub) {
-      subtitleTranslate.remember(!!video.subtitles[index].overlay);
+    var entry = video.subtitleEntries[index];
+    if (!entry) {
+      return;
     }
+    subtitleSources.remember(video.isDub, entry.key);
+    video.selectSubtitle(entry);
+  },
+
+  // Drawn subtitles switch at once; a hard sub, or leaving one, needs the
+  // matching stream.
+  selectSubtitle: function (entry) {
+    var source = subtitleSources.resolve(entry);
+    var stream = source.type === "hard" ? source.url : video.cleanUrl;
+    video.subtitle = entry.key;
+    video.pendingSubtitle = null;
+    if (stream !== video.streamUrl) {
+      video.reloadStream(entry.key);
+      return;
+    }
+    video.showSubtitleSource(entry, source);
+    video.setSubtitles();
+  },
+
+  showSubtitleSource: function (entry, source) {
+    if (source.type !== "app") {
+      subtitleRenderer.stop();
+      return;
+    }
+    subtitleRenderer.show(source.url, function () {
+      // The file failed: use the hard sub of the same language if any.
+      if (entry.hard && video.subtitle === entry.key) {
+        video.forceHard = entry.key;
+        video.reloadStream(entry.key);
+      }
+    });
+  },
+
+  reloadStream: function (key) {
     video.play(
       {
         id: video.episode,
@@ -578,8 +658,29 @@ window.video = {
         duration: player.getDuration(),
       },
       true,
-      video.subtitles[index].name
+      key
     );
+  },
+
+  // The original version's subtitles arrived for a dub.
+  refreshSubtitles: function () {
+    video.subtitleEntries = subtitleSources.entries(
+      video.playData,
+      video.isDub,
+      video.original
+    );
+    if (!video.pendingSubtitle) {
+      video.setSubtitles();
+      return;
+    }
+    // Apply the remembered choice, or the default if it is not offered.
+    var entry =
+      subtitleSources.find(video.subtitleEntries, video.pendingSubtitle) ||
+      subtitleSources.find(
+        video.subtitleEntries,
+        subtitleSources.initialKey(video.subtitleEntries, video.isDub)
+      );
+    video.selectSubtitle(entry || video.subtitleEntries[0]);
   },
 
   stopNext: function () {
@@ -697,6 +798,10 @@ window.video = {
     clearTimeout(video.timers.osd.object);
     var osd = document.getElementById("osd");
     osd.style.opacity = 1;
+    var progress = osd.querySelector(".progress");
+    subtitleRenderer.setBottomLimit(
+      progress ? progress.getBoundingClientRect().top : null
+    );
     if (!noHide) {
       video.timers.osd.object = setTimeout(() => {
         video.hideOSD();
@@ -710,6 +815,7 @@ window.video = {
     video.timers.osd.object = null;
     var osd = document.getElementById("osd");
     osd.style.opacity = 0;
+    subtitleRenderer.setBottomLimit(null);
   },
 
   showBTN: function (state, data) {
@@ -752,9 +858,6 @@ window.video = {
     var timePercent = (100 * time) / totalTime;
 
     video.intro && video.showSkip(time);
-    if (window.subtitleTranslate && subtitleTranslate.enabled) {
-      subtitleTranslate.sync(time);
-    }
 
     if (
       !video.next.shown &&

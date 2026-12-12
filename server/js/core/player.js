@@ -103,6 +103,12 @@ window.player = {
           true
         );
 
+        // Subtitles are drawn by the app or burned into the stream; text
+        // tracks in the manifest would show a second copy.
+        player.plugin.updateSettings({
+          streaming: { text: { defaultEnabled: false } },
+        });
+
         if (session.storage.quality !== "auto") {
           player.plugin.updateSettings({
             streaming: {

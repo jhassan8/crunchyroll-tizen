@@ -18,6 +18,21 @@ window.settings = {
       type: "list",
     },
     {
+      id: "subtitlerender",
+      label: "settings.menu.subtitle_render",
+      type: "list",
+    },
+    {
+      id: "subtitlesize",
+      label: "settings.menu.subtitle_size",
+      type: "list",
+    },
+    {
+      id: "subtitlebackground",
+      label: "settings.menu.subtitle_background",
+      type: "list",
+    },
+    {
       id: "videoquality",
       label: "settings.menu.video_quality",
       type: "list",
@@ -46,6 +61,20 @@ window.settings = {
     M3: "YES",
   },
   previous: NaN,
+
+  subtitleSettings: {
+    subtitlerender: "render",
+    subtitlesize: "size",
+    subtitlebackground: "background",
+  },
+
+  subtitleOptions: function (key) {
+    var options = {};
+    subtitleRenderer.prefChoices[key].forEach(function (value) {
+      options[value] = translate.go(`settings.subtitles.${key}_${value}`);
+    });
+    return options;
+  },
 
   init: function () {
     var settings_element = document.createElement("div");
@@ -85,6 +114,7 @@ window.settings = {
           options.removeClass("selected");
           var newCurrent = current > 0 ? current - 1 : current;
           options.eq(newCurrent).addClass("selected");
+          settings.details.list.adjust(newCurrent, options.length, "settings-menu");
           settings.details.show(settings.options[newCurrent]);
         }
         break;
@@ -100,6 +130,7 @@ window.settings = {
           options.removeClass("selected");
           var newCurrent = current < options.length - 1 ? current + 1 : current;
           options.eq(newCurrent).addClass("selected");
+          settings.details.list.adjust(newCurrent, options.length, "settings-menu");
           settings.details.show(settings.options[newCurrent]);
         }
         break;
@@ -194,6 +225,13 @@ window.settings = {
           case "mature":
             var options = settings.bool;
             var active = session.storage.account.mature;
+            break;
+          case "subtitlerender":
+          case "subtitlesize":
+          case "subtitlebackground":
+            var pref = settings.subtitleSettings[id];
+            var options = settings.subtitleOptions(pref);
+            var active = subtitleRenderer.prefs()[pref];
             break;
         }
 
@@ -296,6 +334,15 @@ window.settings = {
                   console.log(error);
                 },
               });
+            };
+            break;
+          case "subtitlerender":
+          case "subtitlesize":
+          case "subtitlebackground":
+            var pref = settings.subtitleSettings[id];
+            var options = settings.subtitleOptions(pref);
+            var method = function (value) {
+              subtitleRenderer.setPref(pref, value);
             };
             break;
         }

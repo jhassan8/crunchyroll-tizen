@@ -265,8 +265,18 @@ window.service = {
         fetch(`${service.api.drm}/v1/${request.data.id}/tv/samsung/play`, {
           headers: headers,
         })
-          .then((response) => response.json())
-          .then((json) => request.success(json))
+          .then((response) =>
+            response.json().then((json) => ({ ok: response.ok, json: json }))
+          )
+          .then((result) => {
+            // Errors such as rate limits or too many streams come back as
+            // JSON without a stream.
+            if (!result.ok || !result.json || result.json.error || !result.json.url) {
+              request.error(result.json || {});
+            } else {
+              request.success(result.json);
+            }
+          })
           .catch((error) => request.error(error));
       },
     });
