@@ -385,6 +385,25 @@ window.languages = {
       label: "Who's watching?",
       change: "change",
     },
+    changelog: {
+      title: "What's new in {version}",
+      github: "Report problems or follow the project: github.com/jhassan8/crunchyroll-tizen",
+      thanks: "Thanks to {names} for contributing to this version.",
+      changes: {
+        dub_subtitles: {
+          title: "English subtitles on dubs",
+          description: "Dubbed episodes can show the official English subtitles over the dub. Choose “English (over this audio)” in the player's subtitle menu.",
+        },
+        hard_subtitles: {
+          title: "Your subtitles stay the same",
+          description: "Subtitles in your language are still the default, and the player remembers your choice for the next episodes.",
+        },
+        fixes: {
+          title: "Fixes",
+          description: "Missing translations now show in English instead of an internal name.",
+        },
+      },
+    },
   },
   es: {
     generic: {
@@ -462,6 +481,25 @@ window.languages = {
     profiles: {
       label: "¿Quién está viendo?",
       change: "cambiar",
+    },
+    changelog: {
+      title: "Novedades de la {version}",
+      github: "Reporta problemas o sigue el proyecto: github.com/jhassan8/crunchyroll-tizen",
+      thanks: "Gracias a {names} por contribuir en esta versión.",
+      changes: {
+        dub_subtitles: {
+          title: "Subtítulos en inglés en los doblajes",
+          description: "Los episodios doblados pueden mostrar los subtítulos oficiales en inglés sobre el doblaje. Elige “Inglés (sobre este audio)” en el menú de subtítulos del reproductor.",
+        },
+        hard_subtitles: {
+          title: "Tus subtítulos siguen igual",
+          description: "Los subtítulos en tu idioma siguen siendo los predeterminados, y el reproductor recuerda tu elección para los siguientes episodios.",
+        },
+        fixes: {
+          title: "Correcciones",
+          description: "Las traducciones que faltan ahora se muestran en inglés en lugar de un nombre interno.",
+        },
+      },
     },
   },
   fr: {

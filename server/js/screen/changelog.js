@@ -1,28 +1,35 @@
 window.changelog = {
   id: "changelog-modal",
   data: {
-    version: "v1.1.6",
-    changes: [],
+    version: "v1.1.7",
+    changes: ["dub_subtitles", "hard_subtitles", "fixes"],
+    contributors: ["stationgithub"],
   },
 
   init: function () {
+    if (session.storage.version === changelog.data.version) {
+      return;
+    }
+    session.storage.version = changelog.data.version;
+    session.update();
+
     var changelog_element = document.createElement("div");
     changelog_element.id = changelog.id;
 
     changelog_element.innerHTML = `
       <div class="content">
-        <div class="header">v1.1.5 important announcement</div>
+        <div class="header">${translate.go("changelog.title", {
+          version: changelog.data.version,
+        })}</div>
         <div class="body">
-          <div class="text-big">The Crunchyroll OFFICIAL APP is now available for install in the TV STORE.</div>
-          <div class="text-small">Thanks.</div>
+          <ul class="changes">${changelog.getChanges()}</ul>
+          ${changelog.getThanks()}
         </div>
         <div class="footer">
+          <div class="extra">${translate.go("changelog.github")}</div>
           <a class="button ${login.id}-option">OK</a>
         </div>
       </div>`;
-
-    session.storage.version = changelog.data.version;
-    session.update();
 
     document.body.appendChild(changelog_element);
     main.state = changelog.id;
@@ -33,20 +40,31 @@ window.changelog = {
     document.body.removeChild(document.getElementById(changelog.id));
   },
 
-  getChanges: function (item) {
+  getChanges: function () {
     var content_changes = "";
     changelog.data.changes.forEach((element) => {
       content_changes += `
       <li>
         <div class="change-title">
-          ${element.title}
+          ${translate.go(`changelog.changes.${element}.title`)}
         </div>
         <div class="change-description">
-          ${element.description} 
+          ${translate.go(`changelog.changes.${element}.description`)}
         </div>
       </li>`;
     });
     return content_changes;
+  },
+
+  getThanks: function () {
+    var contributors = changelog.data.contributors || [];
+    if (!contributors.length) {
+      return "";
+    }
+    var names = contributors.map((name) => "@" + name).join(", ");
+    return `<div class="thanks">${translate.go("changelog.thanks", {
+      names: names,
+    })}</div>`;
   },
 
   keyDown: function (event) {

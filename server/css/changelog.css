@@ -84,3 +84,41 @@
   border-radius: 5px;
   text-align: center;
 }
+
+#changelog-modal .content {
+  width: 50%;
+  height: auto;
+  padding: 30px 40px;
+}
+
+#changelog-modal .content .body {
+  padding-top: 10px;
+}
+
+#changelog-modal .content .body .changes {
+  padding-left: 30px;
+}
+
+#changelog-modal .content .body .changes li .change-description {
+  font-size: 20px;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+#changelog-modal .content .footer {
+  align-items: center;
+  justify-content: space-between;
+}
+
+#changelog-modal .content .footer .extra {
+  position: static;
+  font-size: 16px;
+  opacity: 0.7;
+  padding-right: 20px;
+}
+
+#changelog-modal .content .body .thanks {
+  font-size: 20px;
+  padding-bottom: 20px;
+  color: rgb(244, 117, 33);
+}
