@@ -9,8 +9,8 @@ window.loading = {
       loading_element.id = loading.id;
       loading_element.className = "flat";
       loading_element.innerHTML = `
-      <div class="content flat">
-        <div class="loading"></div>
+      <div class="content">
+        <img class="logo breathe" src="server/img/logo.png" alt="">
       </div>`;
       document.body.appendChild(loading_element);
     }
@@ -29,15 +29,7 @@ window.loading = {
 
     loading_element.innerHTML = `
     <div class="content">
-      <div class="logo">
-        <img src="server/img/logo.png" alt="">
-      </div>
-      <div class="loading">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-      </div>
+      <img class="logo breathe" src="server/img/logo.png" alt="">
     </div>`;
     document.body.appendChild(loading_element);
 
