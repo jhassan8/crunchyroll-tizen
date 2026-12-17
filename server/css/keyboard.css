@@ -1,124 +1,107 @@
 #keyboard-screen {
   position: absolute;
-  background-color: rgba(0, 0, 0, 0.6);
-  padding: 20px 20px;
-  width: 40vw;
-  min-width: 600px;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  margin: auto;
+  left: 50%;
+  bottom: 3vh;
+  transform: translateX(-50%);
+  width: 46vw;
+  padding: 1.4vh 1.4vw;
+  background: rgba(20, 20, 20, 0.96);
+  border-radius: 12px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+  color: #fff;
+  z-index: 50;
+}
+
+#keyboard-screen .keyboard-preview {
+  display: flex;
+  align-items: center;
+  min-height: 4vh;
+  margin-bottom: 1vh;
+  padding: 0 1vh;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  font-size: 2.3vh;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#keyboard-screen .keyboard-preview .caret {
+  width: 2px;
+  height: 2.6vh;
+  margin-left: 2px;
+  background: #f47521;
 }
 
 #keyboard-screen .row {
-  margin: 5px 0;
-  height: 25%;
   display: flex;
-  justify-content: center;
+}
+
+#keyboard-screen .key {
+  display: flex;
   align-items: center;
-}
-
-#keyboard-screen .padding {
-  padding: 0 25px;
-}
-
-#keyboard-screen .col {
-  padding: 0 5px;
-  height: 25%;
-  color: rgba(255, 255, 255, 0.5);
-  float: left;
-  font-size: 20px;
-  text-align: center;
-  line-height: 55px;
-  border-bottom: 0.3rem solid transparent;
+  justify-content: center;
+  height: 4.5vh;
+  margin: 0.3vh;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 2.1vh;
   font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
-#keyboard-screen .size-backspace {
-  width: 10%;
-  height: 59px;
+#keyboard-screen .key.text {
+  font-size: 1.6vh;
 }
 
-#keyboard-screen .size-backspace::before {
-  content: "\f55a";
-  font-size: 25px;
-  font-family: "Font Awesome 6 Free";
+#keyboard-screen .key.action {
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 1.8vh;
 }
 
-#keyboard-screen .size-alpha,
-#keyboard-screen .size-symbol {
-  width: 10%;
-  height: 59px;
+/* Shift state: dim when off, full when on, underlined when locked. */
+#keyboard-screen .key.shift i {
+  opacity: 0.45;
 }
 
-#keyboard-screen .size-alpha::before {
-  content: "\f0aa";
-  font-size: 25px;
-  font-family: "Font Awesome 6 Free";
+#keyboard-screen .key.shift.active i {
+  opacity: 1;
 }
 
-#keyboard-screen .size-symbol::before {
-  content: "\f121";
-  font-size: 25px;
-  font-family: "Font Awesome 6 Free";
+#keyboard-screen .key.shift.locked i {
+  padding-bottom: 2px;
+  border-bottom: 2px solid currentColor;
 }
 
-#keyboard-screen .col.size-symbol.active,
-#keyboard-screen .col.size-alpha.active {
-  color: rgba(255, 255, 255, 1);
-}
-
-#keyboard-screen .size-ok {
-  height: 59px;
-  width: 30%;
-}
-
-#keyboard-screen .size-ok::before {
-  content: "\f058";
-  font-size: 25px;
-  font-family: "Font Awesome 6 Free";
-}
-
-#keyboard-screen .size-1 {
-  width: 10%;
-}
-
-#keyboard-screen .size-2 {
-  width: 30%;
-}
-
-#keyboard-screen .size-5 {
-  width: 40%;
-  height: 59px;
-}
-
-#keyboard-screen .size-5:before {
-  content: "";
-  border-bottom: 2px solid rgba(255, 255, 255, 0.5);
-  width: 94%;
-  display: block;
-  left: 3%;
-  bottom: -70%;
-  position: relative;
-}
-
-#keyboard-screen .col.selected {
-  position: relative;
-  color: rgba(255, 255, 255, 1) !important;
-  opacity: 1 !important;
-}
-
-#keyboard-screen .col.selected::after {
-  content: "";
-  width: 100%;
-  height: 0.3rem;
+#keyboard-screen .key.selected {
   background: #f47521;
-  position: absolute;
-  bottom: -0.3rem;
-  left: 0;
-  /* box-shadow: 0 0 25px 6px #f47521, 0 0 15px 6px #f47521 inset; */
+  color: #000;
 }
 
-#keyboard-screen .col.size-5.selected::before {
-  border-color: rgba(255, 255, 255, 1) !important;
+#keyboard-screen .keyboard-legend {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.6vh;
+  font-size: 1.5vh;
+  opacity: 0.7;
+}
+
+#keyboard-screen .keyboard-legend span {
+  display: flex;
+  align-items: center;
+  margin-left: 2vw;
+}
+
+#keyboard-screen .keyboard-legend .dot {
+  width: 1.3vh;
+  height: 1.3vh;
+  margin-right: 0.8vh;
+  border-radius: 50%;
+}
+
+#keyboard-screen .keyboard-legend .dot.red {
+  background: #e53935;
+}
+
+#keyboard-screen .keyboard-legend .dot.green {
+  background: #43a047;
 }

@@ -340,6 +340,10 @@ window.languages = {
         unknown: "Could not sign in. Try again later.",
       },
     },
+    keyboard: {
+      delete: "Delete",
+      done: "Done",
+    },
     menu: {
       search: "Search",
       home: "Home",
@@ -479,6 +483,10 @@ window.languages = {
         network: "No se pudo conectar. Revisa tu conexión a internet.",
         unknown: "No se pudo iniciar sesión. Inténtalo más tarde.",
       },
+    },
+    keyboard: {
+      delete: "Borrar",
+      done: "Listo",
     },
     menu: {
       profiles: "Profiles",
