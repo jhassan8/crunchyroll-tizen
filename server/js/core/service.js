@@ -8,31 +8,6 @@ window.service = {
     auth: "Basic eHVuaWh2ZWRidDNtYmlzdWhldnQ6MWtJUzVkeVR2akUwX3JxYUEzWWVBaDBiVVhVbXhXMTE=",
   },
 
-  token: function (request) {
-    var headers = new Headers();
-    headers.append("Authorization", service.api.auth);
-    headers.append("Content-Type", "application/x-www-form-urlencoded");
-
-    var params = service.format({
-      username: request.data.username,
-      password: request.data.password,
-      grant_type: "password",
-      scope: "offline_access",
-    });
-
-    fetch(`${service.api.url}/auth/v1/token`, {
-      method: "POST",
-      headers: headers,
-      body: params,
-    })
-      .then((response) => response.json())
-      .then((json) => request.success && request.success(json))
-      .catch((error) => {
-        console.log(error);
-        request.error && request.error(error);
-      });
-  },
-
   refresh: function (request) {
     var headers = new Headers();
     headers.append("Authorization", service.api.auth);

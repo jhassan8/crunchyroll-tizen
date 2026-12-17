@@ -8,7 +8,6 @@ window.session = {
     language: NaN,
     quality: "auto",
     account: {
-      password: NaN,
       username: NaN,
       avatar: "0001-cr-white-orange.png",
       premium: false,
@@ -65,35 +64,37 @@ window.session = {
       }
     }
 
+    // Versions before 1.3 stored the password; it was never needed.
+    if (session.storage.account && "password" in session.storage.account) {
+      delete session.storage.account.password;
+    }
+
     session.update();
   },
 
   start: function (username, password, callback) {
-    service.token({
-      data: {
-        password: password,
-        username: username,
-      },
-      success: function (response) {
-        session.storage.expires_in = new Date().setSeconds(
-          new Date().getSeconds() + response.expires_in
-        );
-        session.storage.id = response.account_id;
-        session.storage.account.username = username;
-        session.storage.account.password = password;
-        session.storage.country = response.country;
-        session.storage.token_type = response.token_type;
-        session.storage.access_token = response.access_token;
-        session.storage.refresh_token = response.refresh_token;
-
-        //session.loadAccountInfo();
-        return callback.success(session.update());
+    auth.passwordLogin(username, password, {
+      success: function (token) {
+        callback.success(session.saveToken(token, username));
       },
       error: function (error) {
-        session.clear();
-        return callback.error(error);
+        callback.error(error);
       },
     });
+  },
+
+  // Stores a token from any sign-in (password or device activation).
+  saveToken: function (token, username) {
+    session.storage.expires_in = Date.now() + (Number(token.expires_in) || 0) * 1000;
+    session.storage.id = token.account_id;
+    session.storage.country = token.country;
+    session.storage.token_type = token.token_type;
+    session.storage.access_token = token.access_token;
+    session.storage.refresh_token = token.refresh_token;
+    if (username) {
+      session.storage.account.username = username;
+    }
+    return session.update();
   },
 
   refresh: function (callback) {
@@ -274,7 +275,6 @@ window.session = {
       language: "en-US",
       quality: "auto",
       account: {
-        password: NaN,
         username: NaN,
         mature: NaN,
         avatar: "0001-cr-white-orange.png",
