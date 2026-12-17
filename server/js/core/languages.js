@@ -353,6 +353,8 @@ window.languages = {
       banner: {
         play: "Play",
         info: "More information",
+        watchlist: "Watchlist",
+        watchlisted: "In Watchlist",
       },
       details: {
         play: "Play: S{season} E{episode}",
@@ -364,6 +366,18 @@ window.languages = {
       },
       episodes: {
         watched: "Watched",
+      },
+      meta: {
+        season: "S{season} E{episode}",
+        episode: "E{episode}",
+        seasons: "{count} seasons",
+        season_one: "1 season",
+        episodes: "{count} episodes",
+        episode_one: "1 episode",
+        minutes: "{minutes} min",
+        left: "{minutes} min left",
+        sub: "Sub",
+        dub: "Dub",
       },
     },
     exit: {
@@ -498,6 +512,8 @@ window.languages = {
       banner: {
         play: "Reproducir",
         info: "Más información",
+        watchlist: "Favoritos",
+        watchlisted: "En favoritos",
       },
       details: {
         play: "Reproducir: T{season} E{episode}",
@@ -509,6 +525,18 @@ window.languages = {
       },
       episodes: {
         watched: "Visto",
+      },
+      meta: {
+        season: "T{season} E{episode}",
+        episode: "E{episode}",
+        seasons: "{count} temporadas",
+        season_one: "1 temporada",
+        episodes: "{count} episodios",
+        episode_one: "1 episodio",
+        minutes: "{minutes} min",
+        left: "Quedan {minutes} min",
+        sub: "Sub",
+        dub: "Dob",
       },
     },
     exit: {

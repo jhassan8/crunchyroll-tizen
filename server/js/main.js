@@ -15,6 +15,7 @@ window.main = {
     translate.init();
     main.events.login();
     main.preventClickMessage();
+    mapper.imageFallback();
 
     // TODO: temporal config for LG
     tvKey.IS_KEY_BACK = function (keyCode) {

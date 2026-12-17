@@ -23,6 +23,7 @@ window.mapper = {
         background: mapper.preventImageErrorTest(function () {
           return banner.panel.images.poster_wide[0][4].source;
         }, banner.panel.id),
+        meta: mapper.meta(banner.panel),
       },
       lists: lists.map((list) => ({
         title: list.title,
@@ -30,19 +31,24 @@ window.mapper = {
       })),
     };
 
+    // A list that fails stays empty: the home still opens with the others.
     mapper.loaded = 0;
+    var done = function () {
+      mapper.loaded++;
+      if (mapper.loaded === lists.length) {
+        home.data.main.lists = home.data.main.lists.filter(
+          (e) => e.items.length > 0
+        );
+        callback.success();
+      }
+    };
     for (var index = 0; index < lists.length; index++) {
       mapper.load(lists[index], index, {
         success: function (test, on) {
           home.data.main.lists[on].items = mapper.mapItems(test.data);
-          mapper.loaded++;
-          if (mapper.loaded === lists.length) {
-            home.data.main.lists = home.data.main.lists.filter(
-              (e) => e.items.length > 0
-            );
-            callback.success();
-          }
+          done();
         },
+        error: done,
       });
     }
   },
@@ -68,7 +74,11 @@ window.mapper = {
           .then((json) => callback.success(json, index))
           .catch((error) => {
             console.log(error);
+            callback.error(error);
           });
+      },
+      error: function (error) {
+        callback.error(error);
       },
     });
   },
@@ -205,9 +215,46 @@ window.mapper = {
       }));
   },
 
+  // Crunchyroll's resizing service: any width, and WebP where the TV takes
+  // it. About ten times lighter than the PNG of the fixed sizes.
+  imageResizer:
+    "https://imgsrv.crunchyroll.com/cdn-cgi/image/fit=contain,format=auto,quality=85,width=",
+  imageOriginals: {}, // resized url -> original url, used if a resize fails
+
+  // Returns the resized url of a Crunchyroll image, at the given width or at
+  // the width of the original. Other urls are returned as they are.
+  image: function (url, width) {
+    var original = mapper.imageOriginals[url] || url;
+    var match = /\/imgsrv\/display\/thumbnail\/(\d+)x\d+\/(catalog\/.+)$/.exec(
+      original || ""
+    );
+    if (!match) {
+      return url;
+    }
+    var resized = mapper.imageResizer + (width || match[1]) + "/" + match[2];
+    mapper.imageOriginals[resized] = original;
+    return resized;
+  },
+
+  // If a resized image fails, loads the original instead.
+  imageFallback: function () {
+    document.addEventListener(
+      "error",
+      function (event) {
+        var img = event.target;
+        var original =
+          img.tagName === "IMG" && mapper.imageOriginals[img.getAttribute("src")];
+        if (original) {
+          img.setAttribute("src", original);
+        }
+      },
+      true
+    );
+  },
+
   preventImageErrorTest: function (callback, id) {
     try {
-      return callback();
+      return mapper.image(callback());
     } catch (error) {
       console.log(`error image #${id}`);
       return `https://dummyimage.com/600x400/f48321/fff.png&text=IMAGE+${id}`;
@@ -231,7 +278,20 @@ window.mapper = {
       })),
     };
 
+    // A list that fails stays empty: the page still opens with the others.
     mapper.loadedSubcategories = 0;
+    var done = function () {
+      mapper.loadedSubcategories++;
+      if (mapper.loadedSubcategories === subcategories.length) {
+        home.data.main.lists = home.data.main.lists.filter(
+          (e) => e.items.length > 0
+        );
+        home.data.main.banner = home.data.main.lists.length
+          ? home.data.main.lists[0].items[0]
+          : home.data.main.banner;
+        callback.success();
+      }
+    };
     for (var index = 0; index < subcategories.length; index++) {
       mapper.loadCategoryListAsync(
         `${id},${subcategories[index].tenant_category}`,
@@ -243,70 +303,92 @@ window.mapper = {
             home.data.main.lists[listPosition].items = mapper.mapItems(
               response.items
             );
-            mapper.loadedSubcategories++;
-            if (mapper.loadedSubcategories === subcategories.length) {
-              home.data.main.lists = home.data.main.lists.filter(
-                (e) => e.items.length > 0
-              );
-              home.data.main.banner =
-                home.data.main.lists[listPosition].items[0];
-              callback.success();
-            }
+            done();
           },
           error: function (error) {
             console.log("fail on load subcategorie list.", error);
+            done();
           },
         }
       );
     }
   },
 
+  // An item that cannot be mapped (missing images or metadata) is left out,
+  // not the whole list.
   mapItems: function (items) {
+    return (items || []).map(mapper.mapItem).filter(function (item) {
+      return item;
+    });
+  },
+
+  // The facts shown with the focused item: year, seasons, rating, season and
+  // episode number... Missing ones stay undefined.
+  meta: function (item) {
+    var series = item.series_metadata || item.movie_listing_metadata;
+    var episode = item.episode_metadata;
+    var source = series || episode || item.movie_metadata || {};
+    var maturity = source.extended_maturity_rating || {};
+    return {
+      rating: maturity.rating,
+      year: series && (series.series_launch_year || series.movie_release_year),
+      seasons: series && series.season_count,
+      episodes: series && series.episode_count,
+      season: episode && (episode.season_display_number || episode.season_number),
+      number: episode && (episode.episode || episode.episode_number),
+      episodeTitle:
+        episode && item.title !== episode.series_title ? item.title : undefined,
+      sub: !!source.is_subbed,
+      dub: !!source.is_dubbed,
+      genres: (source.tenant_categories || []).slice(0, 3),
+    };
+  },
+
+  mapItem: function (item) {
     try {
-      return items.map((item) => {
-        var playhead = item.playhead
-          ? Math.round(item.playhead / 60)
-          : undefined;
-        item = item.panel ? item.panel : item;
-        var id = item.id;
-        var display = "serie";
-        var title = item.title;
+      var playhead = item.playhead
+        ? Math.round(item.playhead / 60)
+        : undefined;
+      item = item.panel ? item.panel : item;
+      var id = item.id;
+      var display = "serie";
+      var title = item.title;
 
-        if (item.type === "episode") {
-          id = item.episode_metadata.series_id;
-          var duration = Math.round(item.episode_metadata.duration_ms / 60000);
-          display = "episode";
-          title = item.episode_metadata.series_title;
-          var background = item.images.thumbnail[0][4].source;
-          var poster = undefined;
-          var categories = item.episode_metadata.tenant_categories;
-        } else if (item.type == "movie") {
-          var duration = Math.round(item.movie_metadata.duration_ms / 60000);
-          display = "episode";
-          var background = item.images.thumbnail[0][4].source;
-          var poster = undefined;
-          var categories = item.movie_metadata.tenant_categories ? item.movie_metadata.tenant_categories : [];
-        } else {
-          var background = item.images.poster_wide[0][4].source;
-          var poster = item.images.poster_tall[0][2].source;
-        }
+      if (item.type === "episode") {
+        id = item.episode_metadata.series_id;
+        var duration = Math.round(item.episode_metadata.duration_ms / 60000);
+        display = "episode";
+        title = item.episode_metadata.series_title;
+        var background = item.images.thumbnail[0][4].source;
+        var poster = undefined;
+        var categories = item.episode_metadata.tenant_categories;
+      } else if (item.type == "movie") {
+        var duration = Math.round(item.movie_metadata.duration_ms / 60000);
+        display = "episode";
+        var background = item.images.thumbnail[0][4].source;
+        var poster = undefined;
+        var categories = item.movie_metadata.tenant_categories ? item.movie_metadata.tenant_categories : [];
+      } else {
+        var background = item.images.poster_wide[0][4].source;
+        var poster = item.images.poster_tall[0][2].source;
+      }
 
-        return {
-          id,
-          display,
-          duration,
-          playhead,
-          background,
-          poster,
-          title,
-          description: item.description,
-          type: item.type,
-          categories: categories,
-        };
-      });
+      return {
+        id,
+        display,
+        duration,
+        playhead,
+        background: mapper.image(background),
+        poster: mapper.image(poster),
+        title,
+        description: item.description,
+        type: item.type,
+        categories: categories,
+        meta: mapper.meta(item),
+      };
     } catch (error) {
-      console.log("CRITICAL: error on map element.");
-      return [];
+      console.log("error on map element.", item && item.id);
+      return null;
     }
   },
 

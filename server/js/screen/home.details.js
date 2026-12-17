@@ -122,6 +122,10 @@ window.home_details = {
     home_details.inWatchList = false;
 
     main.state = home_details.previous;
+    // Back on the Home banner: it goes back to full height.
+    if (main.state === home.id && home.position === 0) {
+      $(`#${home.id} .details`).addClass("full");
+    }
     home_details.callbacks.destroy && home_details.callbacks.destroy();
   },
 
