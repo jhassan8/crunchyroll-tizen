@@ -516,6 +516,40 @@ window.service = {
     });
   },
 
+  // Removes one episode from the watch history (data: its content id) or,
+  // without data, the whole history. Only a 2xx answer is a success.
+  deleteHistory: function (request) {
+    return session.refresh({
+      success: function (storage) {
+        var headers = new Headers();
+        headers.append("Authorization", `Bearer ${storage.access_token}`);
+        fetch(
+          `${service.api.url}/content/v2/${storage.id}/watch-history${
+            request.data ? "/" + encodeURIComponent(request.data) : ""
+          }`,
+          {
+            method: "DELETE",
+            headers: headers,
+          }
+        ).then(
+          function (response) {
+            if (response.ok) {
+              request.success();
+            } else {
+              request.error({ status: response.status });
+            }
+          },
+          function (error) {
+            request.error(error);
+          }
+        );
+      },
+      error: function (error) {
+        request.error(error);
+      },
+    });
+  },
+
   format: function (params) {
     return Object.keys(params)
       .map(function (k) {

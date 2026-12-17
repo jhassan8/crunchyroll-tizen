@@ -1,155 +1,316 @@
+/*
+ * History: the episodes watched lately in a grid (grid.js), each card with
+ * its series and episode below. The bar above has "Clear history" (up from
+ * the first row); Enter on a card opens a small menu on it: watch (the
+ * details) or remove it. Removing and clearing ask for a confirmation.
+ */
 window.historyScreen = {
   id: "history-screen",
   data: [],
+  grid: null,
+  focus: "grid", // "grid", "clear" (the bar button) or "menu" (on a card)
+  menuIndex: 0, // option of the card menu with the focus
 
   init: function () {
-    var history_element = document.createElement("div");
-    history_element.id = historyScreen.id;
-
-    history_element.innerHTML = `
-    <div class="content">
-      <div class="list-container">
-        <div class="list-container-over" id="history-list"></div>
-      </div>
-      <div class="logo-fixed">
-        <img src="server/img/logo-big.png"/>
-      </div>
-    </div>`;
-
-    document.body.appendChild(history_element);
-
+    var element = document.createElement("div");
+    element.id = historyScreen.id;
+    element.className = "shelf-screen";
+    document.body.appendChild(element);
     loading.start();
     service.history({
       success: function (response) {
-        var elements = "";
+        if (!document.getElementById(historyScreen.id)) {
+          return; // left while loading
+        }
         historyScreen.data = mapper.history(response);
-        historyScreen.data.forEach((element, index) => {
-          elements += `
-          <div class="item${index === 0 ? " selected" : ""}">
-            <img src="${element.background}" alt="">
-            ${historyScreen.view(element)}
-          </div>`;
-        });
-        document.getElementById("history-list").innerHTML = elements;
+        historyScreen.render();
         loading.end();
       },
       error: function (error) {
-        loading.end();
         console.log(error);
+        if (document.getElementById(historyScreen.id)) {
+          historyScreen.data = [];
+          historyScreen.render();
+        }
+        loading.end();
       },
     });
   },
 
   destroy: function () {
+    historyScreen.clearGrid();
     historyScreen.data = [];
-    document.body.removeChild(document.getElementById(historyScreen.id));
+    historyScreen.focus = "grid";
+    var element = document.getElementById(historyScreen.id);
+    if (element) {
+      document.body.removeChild(element);
+    }
   },
 
-  view: function (item) {
-    return item.playhead !== 0
-      ? `<div class="progress" style="width: ${
-          (item.playhead * 100) / item.duration
-        }%" value="${
-          item.duration === item.playhead
-            ? translate.go('home.episodes.watched')
-            : item.duration - item.playhead + "m"
-        }"></div>`
-      : "";
+  clearGrid: function () {
+    if (historyScreen.grid) {
+      historyScreen.grid.destroy();
+      historyScreen.grid = null;
+    }
   },
+
+  render: function () {
+    var element = document.getElementById(historyScreen.id);
+    var empty = !historyScreen.data.length;
+    historyScreen.clearGrid();
+    historyScreen.focus = "grid";
+    element.classList.toggle("is-empty", empty);
+    element.innerHTML = `
+    <div class="content">
+      <div class="topbar">
+        <div class="page-title">${translate.go("menu.history")}</div>
+        <a class="action" data-action="clear">
+          <i class="fa-solid fa-trash"></i><span>${translate.go("history.clear")}</span>
+        </a>
+      </div>
+      <div class="history-grid"></div>
+      ${
+        empty
+          ? `<div class="empty">
+              <img src="server/img/empty_data.png"/>
+              <div class="text">${translate.go("history.empty")}</div>
+            </div>`
+          : ""
+      }
+      <div class="logo-fixed">
+        <img src="server/img/logo-big.png"/>
+      </div>
+    </div>`;
+    if (!empty) {
+      historyScreen.grid = new Grid(element.querySelector(".history-grid"), historyScreen.data, {
+        caption: historyScreen.caption,
+      });
+    }
+  },
+
+  // Series and episode under the card: "JUJUTSU KAISEN" and
+  // "S5 E50 · 15 min left" (or "Watched").
+  caption: function (item) {
+    var meta = item.meta || {};
+    var parts = [];
+    if (meta.number) {
+      parts.push(
+        meta.season
+          ? translate.go("home.meta.season", { season: meta.season, episode: meta.number })
+          : translate.go("home.meta.episode", { episode: meta.number })
+      );
+    }
+    if (item.watched) {
+      parts.push(translate.go("home.episodes.watched"));
+    } else if (item.playhead && item.duration) {
+      parts.push(
+        translate.go("home.meta.left", { minutes: Math.max(1, item.duration - item.playhead) })
+      );
+    }
+    return `
+      <div class="name">${Shelf.escape(item.title || "")}</div>
+      <div class="sub">${Shelf.escape(parts.join(" · "))}</div>`;
+  },
+
+  /* ---------- keys ---------- */
 
   keyDown: function (event) {
-    switch (event.keyCode) {
-      case tvKey.IS_KEY_BACK(event.keyCode):
+    var key = event.keyCode;
+    if (historyScreen.focus === "menu") {
+      historyScreen.menuKey(key);
+      return;
+    }
+    if (tvKey.IS_KEY_BACK(key) === key) {
+      menu.open();
+      return;
+    }
+    if (historyScreen.focus === "clear") {
+      historyScreen.clearKey(key);
+      return;
+    }
+    var grid = historyScreen.grid;
+    if (!grid) {
+      // Empty: nothing to clear, only the side menu is left.
+      if (key === tvKey.KEY_LEFT) {
         menu.open();
-        break;
-      case tvKey.KEY_NEXT:
-        break;
+      }
+      return;
+    }
+    switch (key) {
       case tvKey.KEY_UP:
-        var options = $(`.list-container .item`);
-        var current = options.index($(`.list-container-over .item.selected`));
-
-        options.removeClass("selected");
-        var newCurrent = current > 4 ? current - 5 : current;
-        options.eq(newCurrent).addClass("selected");
-
-        var row = Math.ceil((newCurrent + 1) / 5);
-        $(".list-container-over").get(0).style.marginTop = `${
-          row > 4 ? (row - 4) * -210 : 0
-        }px`;
+        if (grid.move(key) === "top") {
+          historyScreen.focusClear(true);
+        }
         break;
       case tvKey.KEY_DOWN:
-        var options = $(`.list-container-over .item`);
-        var current = options.index($(`.list-container-over .item.selected`));
-
-        options.removeClass("selected");
-        var newCurrent = current < options.length - 5 ? current + 5 : current;
-        options.eq(newCurrent).addClass("selected");
-
-        var row = Math.ceil((newCurrent + 1) / 5);
-        $(".list-container-over").get(0).style.marginTop = `${
-          row > 4 ? (row - 4) * -210 : 0
-        }px`;
+      case tvKey.KEY_RIGHT:
+        grid.move(key);
         break;
       case tvKey.KEY_LEFT:
-        var options = $(`.list-container-over .item`);
-        var current = options.index($(`.list-container-over .item.selected`));
-        if (current !== 0 && current % 5 !== 0) {
-          options.removeClass("selected");
-          options.eq(current - 1).addClass("selected");
-        } else {
+        if (grid.move(key) === "start") {
           menu.open();
         }
         break;
-      case tvKey.KEY_RIGHT:
-        var options = $(`.list-container-over .item`);
-        var current = options.index($(`.list-container-over .item.selected`));
+      case tvKey.KEY_ENTER:
+      case tvKey.KEY_PANEL_ENTER:
+        historyScreen.openMenu();
+        break;
+    }
+  },
 
-        options.removeClass("selected");
-        var newCurrent =
-          current + 1 < options.length && (current + 1) % 5 !== 0
-            ? current + 1
-            : current;
-        options.eq(newCurrent).addClass("selected");
+  /* ---------- "clear history" in the bar ---------- */
+
+  focusClear: function (on) {
+    historyScreen.focus = on ? "clear" : "grid";
+    document
+      .querySelector("#" + historyScreen.id + " .topbar .action")
+      .classList.toggle("selected", on);
+    if (historyScreen.grid) {
+      historyScreen.grid.activate(!on);
+    }
+  },
+
+  clearKey: function (key) {
+    switch (key) {
+      case tvKey.KEY_DOWN:
+        if (historyScreen.grid) {
+          historyScreen.focusClear(false);
+        }
+        break;
+      case tvKey.KEY_LEFT:
+        menu.open();
         break;
       case tvKey.KEY_ENTER:
       case tvKey.KEY_PANEL_ENTER:
-        var options = $(`.list-container-over .item`);
-        var current = options.index($(`.list-container-over .item.selected`));
-        home_details.init(
-          historyScreen.data[current],
-          function (item) {
-            var home_element = document.createElement("div");
-            home_element.id = home.id;
-            home_element.className = "shelf-screen";
-            home_element.innerHTML = `
-            <div class="content">
-              <div class="details full">
-                <div class="background">
-                  <img src="${item.background}">
-                </div>
-                <div class="info">
-                  <div class="title resize">${item.title}</div>
-                  <div class="description resize">${item.description}</div>
-                  <div class="buttons">
-                    <a class="selected">${translate.go('home.banner.play')}</a>
-                    <a>${translate.go('home.banner.info')}</a>
-                  </div>
-                </div>
-              </div>
-              <div class="logo-fixed">
-                <img src="server/img/logo-big.png"/>
-              </div>
-            </div>`;
-
-            document.getElementById(historyScreen.id).style.display = "none";
-            document.body.appendChild(home_element);
-          },
-          function () {
-            document.getElementById(historyScreen.id).style.display = "block";
-            home.destroy();
-          }
-        );
+        confirmDialog.open({
+          message: translate.go("history.confirm_clear"),
+          yes: translate.go("history.yes_clear"),
+          no: translate.go("history.cancel"),
+          onYes: historyScreen.clear,
+        });
         break;
     }
+  },
+
+  /* ---------- the menu on a card: watch or remove ---------- */
+
+  openMenu: function () {
+    var card = historyScreen.grid.card();
+    var element = document.createElement("div");
+    element.className = "card-menu";
+    element.innerHTML = `
+      <a data-action="watch"><i class="fa-solid fa-play"></i>${translate.go("history.watch")}</a>
+      <a data-action="remove"><i class="fa-solid fa-xmark"></i>${translate.go("history.remove")}</a>`;
+    card.appendChild(element);
+    historyScreen.focus = "menu";
+    historyScreen.selectMenu(0);
+  },
+
+  closeMenu: function () {
+    var menuElement = document.querySelector("#" + historyScreen.id + " .card-menu");
+    if (menuElement) {
+      menuElement.parentNode.removeChild(menuElement);
+    }
+    historyScreen.focus = "grid";
+  },
+
+  selectMenu: function (index) {
+    var options = document.querySelectorAll("#" + historyScreen.id + " .card-menu a");
+    historyScreen.menuIndex = Math.max(0, Math.min(options.length - 1, index));
+    for (var i = 0; i < options.length; i++) {
+      options[i].classList.toggle("selected", i === historyScreen.menuIndex);
+    }
+  },
+
+  menuKey: function (key) {
+    if (tvKey.IS_KEY_BACK(key) === key) {
+      historyScreen.closeMenu();
+      return;
+    }
+    switch (key) {
+      case tvKey.KEY_UP:
+        historyScreen.selectMenu(historyScreen.menuIndex - 1);
+        break;
+      case tvKey.KEY_DOWN:
+        historyScreen.selectMenu(historyScreen.menuIndex + 1);
+        break;
+      case tvKey.KEY_ENTER:
+      case tvKey.KEY_PANEL_ENTER:
+        var item = historyScreen.grid.item();
+        var remove = historyScreen.menuIndex === 1;
+        historyScreen.closeMenu();
+        if (remove) {
+          historyScreen.confirmRemove(item);
+        } else {
+          Shelf.openDetails(historyScreen.id, item);
+        }
+        break;
+    }
+  },
+
+  /* ---------- remove ---------- */
+
+  confirmRemove: function (item) {
+    var meta = item.meta || {};
+    var episode = "";
+    if (meta.number) {
+      episode =
+        " " +
+        translate.go(meta.season ? "home.meta.season" : "home.meta.episode", {
+          season: meta.season,
+          episode: meta.number,
+        });
+    }
+    confirmDialog.open({
+      message: translate.go("history.confirm_remove", { title: item.title + episode }),
+      yes: translate.go("history.yes_remove"),
+      no: translate.go("history.cancel"),
+      onYes: function () {
+        historyScreen.remove(item);
+      },
+    });
+  },
+
+  remove: function (item) {
+    loading.start();
+    service.deleteHistory({
+      data: item.contentId,
+      success: function () {
+        loading.end();
+        var grid = historyScreen.grid;
+        if (!grid || grid.item() !== item) {
+          return;
+        }
+        grid.remove();
+        historyScreen.data = grid.items;
+        if (!grid.items.length) {
+          historyScreen.render();
+        }
+      },
+      error: historyScreen.failed,
+    });
+  },
+
+  clear: function () {
+    loading.start();
+    service.deleteHistory({
+      success: function () {
+        loading.end();
+        if (document.getElementById(historyScreen.id)) {
+          historyScreen.data = [];
+          historyScreen.render();
+        }
+      },
+      error: historyScreen.failed,
+    });
+  },
+
+  failed: function (error) {
+    console.log("history", error);
+    loading.end();
+    confirmDialog.open({
+      message: translate.go("history.error"),
+      yes: translate.go("history.ok"),
+    });
   },
 };

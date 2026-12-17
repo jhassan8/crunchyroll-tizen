@@ -10,6 +10,7 @@ window.exit = {
   init: function () {
     var element = document.createElement("div");
     element.id = exit.id;
+    element.className = "dialog-screen";
     element.innerHTML = `
       <div class="dialog">
         <div class="text">${translate.go("exit.message")}</div>

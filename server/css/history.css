@@ -1,95 +1,173 @@
-#history-screen {
-  width: 100%;
-  height: 100%;
-  background: #000;
-  overflow: hidden;
+/* History: a bar with the title and "clear history", then the grid
+   (shelf.css) with the series and episode under each card. */
+
+/* The title over the first column, the button over the right edge of the
+   grid. */
+#history-screen .content .topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6vh calc(3vw + 0.75vh) 2.4vh calc(8vw + 0.75vh);
 }
 
-#history-screen .content {
-  height: 100vh;
-  padding: 50px 60px 60px 8.5vw;
+#history-screen .content .topbar .page-title {
+  color: #fff;
+  font-size: 3.4vh;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-right: 3vh;
 }
 
-#history-screen .content .list-container {
-  overflow: hidden;
+/* Same look as the header buttons (shelf.css). */
+#history-screen .content .topbar .action {
+  color: #fff;
+  border: 0.25vh solid rgba(255, 255, 255, 0.55);
+  padding: 0.8vh 1.8vh;
+  font-size: 1.9vh;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.6;
 }
 
-#history-screen .content .list-container .list-container-over {
-  /* transition: margin 0.2s; */
+#history-screen .content .topbar .action i {
+  margin-right: 1vh;
 }
 
-#history-screen .content .list-container .list-container-over .item {
-  background: rgba(100, 100, 100, 0.5);
-  width: 315px;
-  height: 180px;
-  opacity: 0.5;
-  position: relative;
-  float: left;
-  margin: 15px;
-}
-
-#history-screen
-  .content
-  .list-container
-  .list-container-over
-  .item:nth-child(5n) {
-  margin-right: 0;
-}
-
-#history-screen
-  .content
-  .list-container
-  .list-container-over
-  .item:nth-child(5n + 1) {
-  margin-left: 0;
-}
-
-#history-screen .content .list-container .list-container-over .item img {
-  width: 100%;
-  height: 100%;
-}
-
-#history-screen .content .list-container .list-container-over .item.selected {
+#history-screen .content .topbar .action.selected {
+  border-color: #f47521;
+  color: #f47521;
   opacity: 1;
 }
 
-#history-screen
-  .content
-  .list-container
-  .list-container-over
-  .item.selected::after {
-  content: "";
+#history-screen.is-empty .content .topbar .action {
+  display: none;
+}
+
+#history-screen .content .grid {
+  height: auto;
+}
+
+#history-screen .content .grid-viewport {
+  height: 82vh;
+}
+
+/* Five tiles fill the width from the side menu to 3vw from the right edge
+   (where the logo is): 89vw, each tile 1/5 minus its margins. A little
+   wider than the exact sum, so rounding never pushes one to the next row. */
+#history-screen .content .grid-track {
+  width: 89.3vw;
+}
+
+#history-screen .content .tile {
+  width: calc((89vw - 7.5vh) / 5);
+  margin: 0.6vh 0.75vh 2.2vh;
+}
+
+/* 16:9 at any width: the height comes from the padding (a % of the width). */
+#history-screen .content .tile .card {
+  display: block;
   width: 100%;
-  height: 100%;
+  height: 0;
+  padding-bottom: 56.25%;
+  margin: 0;
+}
+
+#history-screen .content .tile .card img {
   position: absolute;
   top: 0;
   left: 0;
-  box-sizing: border-box;
-  border: 3px solid rgba(244, 130, 33, 0.9);
-  /* box-shadow: 0 0 25px 6px #727272, 0 0 15px 6px #727272 inset; */
 }
 
-#history-screen .content .list-container .list-container-over .item .progress {
-  height: 12px;
-  position: absolute;
-  background: rgba(244, 130, 33, 0.7);
-  bottom: 0;
+/* The caption says how much is left: no badge on the card. */
+#history-screen .content .tile .card .remaining {
+  display: none;
 }
 
-#history-screen
-  .content
-  .list-container
-  .list-container-over
-  .item
-  .progress::after {
-  content: attr(value);
+#history-screen .content .caption {
+  padding-top: 1vh;
+  opacity: 0.55;
+}
+
+#history-screen .content .tile.focused .caption {
+  opacity: 1;
+}
+
+#history-screen .content .caption .name,
+#history-screen .content .caption .sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#history-screen .content .caption .name {
   color: #fff;
-  background: rgba(0, 0, 0, 0.6);
-  padding: 5px 10px;
-  top: -148px;
-  min-width: 25px;
-  text-align: center;
+  font-size: 2vh;
+  font-weight: bold;
+}
+
+#history-screen .content .caption .sub {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1.8vh;
+  margin-top: 0.4vh;
+}
+
+/* The menu on a card: watch or remove. The focus ring stays on top. */
+#history-screen .content .card.focus::after {
+  z-index: 3;
+}
+
+#history-screen .content .card-menu {
   position: absolute;
-  left: 15px;
-  border-radius: 15px;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 2;
+}
+
+#history-screen .content .card-menu a {
+  width: 60%;
+  margin: 0.5vh 0;
+  padding: 0.8vh 0;
+  border: 0.25vh solid transparent;
+  color: #fff;
+  font-size: 2vh;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+#history-screen .content .card-menu a i {
+  margin-right: 1vh;
+}
+
+#history-screen .content .card-menu a.selected {
+  border-color: #f47521;
+  color: #f47521;
+  opacity: 1;
+}
+
+/* Nothing watched yet. */
+#history-screen .content .empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  opacity: 0.5;
+}
+
+#history-screen .content .empty img {
+  width: 28vh;
+}
+
+#history-screen .content .empty .text {
+  color: #fff;
+  font-size: 2.2vh;
+  margin-top: 2vh;
 }

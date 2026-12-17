@@ -132,6 +132,9 @@ window.main = {
           case exit.id:
             exit.keyDown(event);
             break;
+          case confirmDialog.id:
+            confirmDialog.keyDown(event);
+            break;
           case login.id:
             login.keyDown(event);
             break;

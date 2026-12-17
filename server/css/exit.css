@@ -1,5 +1,6 @@
-/* Exit dialog: a card sized by its content over the dimmed screen. */
-#exit-screen {
+/* Dialogs (exit, confirm): a card sized by its content over the dimmed
+   screen. */
+.dialog-screen {
   position: absolute;
   left: 0;
   top: 0;
@@ -12,7 +13,7 @@
   z-index: 60;
 }
 
-#exit-screen .dialog {
+.dialog-screen .dialog {
   min-width: 26vw;
   max-width: 50vw;
   padding: 4vh 3vw;
@@ -22,17 +23,17 @@
   text-align: center;
 }
 
-#exit-screen .text {
+.dialog-screen .text {
   font-size: 3.2vh;
   margin-bottom: 4vh;
 }
 
-#exit-screen .buttons {
+.dialog-screen .buttons {
   display: flex;
   justify-content: center;
 }
 
-#exit-screen .button {
+.dialog-screen .button {
   min-width: 10vw;
   margin: 0 1vw;
   padding: 1.4vh 2vw;
@@ -42,7 +43,7 @@
   font-weight: bold;
 }
 
-#exit-screen .button.selected {
+.dialog-screen .button.selected {
   background: #f47521;
   color: #000;
 }

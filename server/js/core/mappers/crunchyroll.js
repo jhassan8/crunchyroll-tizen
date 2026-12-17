@@ -192,27 +192,21 @@ window.mapper = {
     );
   },
 
+  // Watch history: episodes mapped like any other item, plus the episode's
+  // own id (to remove it) and whether it was watched to the end.
   history: function (response) {
-    return response.data
-      .filter((element) => element.panel)
-      .map((element) => ({
-        id: element.panel.episode_metadata.series_id,
-        playhead: element.playhead ? Math.round(element.playhead / 60) : 0,
-        duration: Math.round(
-          (element.panel
-            ? element.panel.episode_metadata.duration_ms
-            : element.episode_metadata.duration_ms) / 60000
-        ),
-        title: element.panel
-          ? element.panel.episode_metadata.series_title
-          : element.title,
-        description: element.panel.title,
-        background: mapper.preventImageErrorTest(function () {
-          return element.panel
-            ? element.panel.images.thumbnail[0][4].source
-            : element.images.thumbnail[0][4].source;
-        }, element.panel.episode_metadata.series_id),
-      }));
+    return ((response && response.data) || [])
+      .map(function (element) {
+        var item = element.panel ? mapper.mapItem(element) : null;
+        if (item) {
+          item.contentId = element.panel.id;
+          item.watched = !!element.fully_watched;
+        }
+        return item;
+      })
+      .filter(function (item) {
+        return item;
+      });
   },
 
   // Crunchyroll's resizing service: any width, and WebP where the TV takes

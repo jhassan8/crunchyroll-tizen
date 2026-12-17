@@ -86,7 +86,11 @@ Shelf.cardHtml = function (item, wide) {
   var episode = wide || item.display !== "serie";
   var image = episode ? mapper.image(item.background, Shelf.episodeWidth) : item.poster;
   var progress = "";
-  if (episode && item.playhead && item.duration) {
+  if (episode && item.watched) {
+    progress = `
+      <div class="remaining">${translate.go("home.episodes.watched")}</div>
+      <div class="progress"><span style="width:100%"></span></div>`;
+  } else if (episode && item.playhead && item.duration) {
     var percent = Math.min(100, (item.playhead * 100) / item.duration);
     progress = `
       <div class="remaining">${Math.max(0, item.duration - item.playhead)}m</div>
@@ -394,7 +398,9 @@ Shelf.metaHtml = function (item) {
   if (meta.episodeTitle) {
     parts.push(meta.episodeTitle);
   }
-  if (item.duration) {
+  if (item.watched) {
+    parts.push(translate.go("home.episodes.watched"));
+  } else if (item.duration) {
     parts.push(
       item.playhead
         ? t("left", { minutes: Math.max(1, item.duration - item.playhead) })

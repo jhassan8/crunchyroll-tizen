@@ -376,3 +376,45 @@
   color: #fff;
   font-size: 1.6vh;
 }
+
+/* ---------- grid (history) ---------- */
+
+.shelf-screen .content .grid {
+  height: 50vh;
+}
+
+.shelf-screen .content .grid-title {
+  color: #fff;
+  font-size: 2.1vh;
+  font-weight: bold;
+  text-transform: uppercase;
+  opacity: 0.9;
+  padding: 0 0 0.8vh 8.5vw;
+}
+
+.shelf-screen .content .grid-viewport {
+  position: relative;
+  height: 46vh;
+  overflow: hidden;
+  padding-left: 8vw;
+}
+
+/* Five wide cards per row (28.3vh + 1.5vh of margins each). */
+.shelf-screen .content .grid-track {
+  display: flex;
+  flex-wrap: wrap;
+  width: 149vh;
+  transition: transform 0.15s ease-out;
+}
+
+/* The focused card while the focus is on the header buttons: a thin white
+   ring, so it is clear which item they act on. */
+.shelf-screen .content .card.marked::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 0.4vh solid rgba(255, 255, 255, 0.6);
+}
