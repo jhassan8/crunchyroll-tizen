@@ -1,58 +1,48 @@
+/* Exit dialog: a card sized by its content over the dimmed screen. */
 #exit-screen {
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.7);
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 5;
-}
-
-#exit-screen .content {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 60;
 }
 
-#exit-screen .window {
-  width: 25vw;
-  height: 20vh;
-  background-color: #000;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
+#exit-screen .dialog {
+  min-width: 26vw;
+  max-width: 50vw;
+  padding: 4vh 3vw;
+  border-radius: 12px;
+  background: #141414;
+  color: #fff;
+  text-align: center;
 }
 
 #exit-screen .text {
-  color: #fff;
-  text-align: center;
-  font-size: 2rem;
+  font-size: 3.2vh;
+  margin-bottom: 4vh;
 }
 
 #exit-screen .buttons {
-  padding: 5px;
   display: flex;
-  justify-content: space-between;
-  justify-content: space-evenly;
-  margin-top: 10px;
+  justify-content: center;
 }
 
 #exit-screen .button {
-  background: rgba(255, 255, 255, 0.5);
-  color: #000;
-  width: 40%;
-  border-radius: 5px;
-  padding: 10px 20px;
-  text-align: center;
-  font-size: 2rem;
+  min-width: 10vw;
+  margin: 0 1vw;
+  padding: 1.4vh 2vw;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 2.6vh;
   font-weight: bold;
 }
 
 #exit-screen .button.selected {
   background: #f47521;
-  /* box-shadow: 0 0 25px 6px #f47521, 0 0 15px 6px #f47521 inset; */
+  color: #000;
 }

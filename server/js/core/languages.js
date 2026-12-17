@@ -42,8 +42,6 @@ window.languages = {
     },
     exit: {
       message: "क्या आप ऐप्लिकेशन से बाहर जाना चाहते हैं?",
-      message_logout:
-        "क्या आप लॉगआउट करना और ऐप्लिकेशन से बाहर जाना चाहते हैं?",
       no: "नहीं",
       yes: "हाँ",
     },
@@ -120,7 +118,6 @@ window.languages = {
     },
     exit: {
       message: "هل ترغب في الخروج من التطبيق؟",
-      message_logout: "هل ترغب في تسجيل الخروج والخروج من التطبيق؟",
       no: "لا",
       yes: "نعم",
     },
@@ -197,7 +194,6 @@ window.languages = {
     },
     exit: {
       message: "Voleu sortir de l'aplicació?",
-      message_logout: "Voleu tancar la sessió i sortir de l'aplicació?",
       no: "NO",
       yes: "SÍ",
     },
@@ -274,7 +270,6 @@ window.languages = {
     },
     exit: {
       message: "Möchten Sie die Anwendung verlassen?",
-      message_logout: "Möchten Sie sich abmelden und die Anwendung verlassen?",
       no: "NEIN",
       yes: "JA",
     },
@@ -372,10 +367,9 @@ window.languages = {
       },
     },
     exit: {
-      message: "Do you want to exit the application?",
-      message_logout: "Do you want to logout and exit the application?",
-      no: "NO",
-      yes: "YES",
+      message: "Exit Crunchyroll?",
+      no: "Cancel",
+      yes: "Exit",
     },
     search: {
       placeholder: "Search...",
@@ -518,10 +512,9 @@ window.languages = {
       },
     },
     exit: {
-      message: "¿Desea salir de la aplicación?",
-      message_logout: "¿Desea cerrar sesión y salir de la aplicación?",
-      no: "NO",
-      yes: "SÍ",
+      message: "¿Salir de Crunchyroll?",
+      no: "Cancelar",
+      yes: "Salir",
     },
     search: {
       placeholder: "Buscar...",
@@ -643,7 +636,6 @@ window.languages = {
     },
     exit: {
       message: "Voulez-vous quitter l'application?",
-      message_logout: "Voulez-vous vous déconnecter et quitter l'application?",
       no: "NON",
       yes: "OUI",
     },
@@ -720,7 +712,6 @@ window.languages = {
     },
     exit: {
       message: "Apakah Anda ingin keluar dari aplikasi?",
-      message_logout: "Apakah Anda ingin keluar dan log out dari aplikasi?",
       no: "TIDAK",
       yes: "YA",
     },
@@ -797,7 +788,6 @@ window.languages = {
     },
     exit: {
       message: "Vuoi uscire dall'applicazione?",
-      message_logout: "Vuoi effettuare il logout ed uscire dall'applicazione?",
       no: "NO",
       yes: "SI",
     },
@@ -874,7 +864,6 @@ window.languages = {
     },
     exit: {
       message: "Adakah anda mahu keluar dari aplikasi?",
-      message_logout: "Adakah anda mahu log keluar dan keluar dari aplikasi?",
       no: "TIDAK",
       yes: "YA",
     },
@@ -951,7 +940,6 @@ window.languages = {
     },
     exit: {
       message: "Czy chcesz wyjść z aplikacji?",
-      message_logout: "Czy chcesz wylogować się i wyjść z aplikacji?",
       no: "NIE",
       yes: "TAK",
     },
@@ -1028,7 +1016,6 @@ window.languages = {
     },
     exit: {
       message: "Deseja sair do aplicativo?",
-      message_logout: "Deseja fazer logout e sair do aplicativo?",
       no: "NÃO",
       yes: "SIM",
     },
@@ -1105,7 +1092,6 @@ window.languages = {
     },
     exit: {
       message: "Вы хотите выйти из приложения?",
-      message_logout: "Вы хотите выйти из системы и выйти из приложения?",
       no: "НЕТ",
       yes: "ДА",
     },
@@ -1182,7 +1168,6 @@ window.languages = {
     },
     exit: {
       message: "คุณต้องการออกจากแอปพลิเคชันหรือไม่?",
-      message_logout: "คุณต้องการออกจากระบบและออกจากแอปพลิเคชันหรือไม่?",
       no: "ไม่",
       yes: "ใช่",
     },
@@ -1259,7 +1244,6 @@ window.languages = {
     },
     exit: {
       message: "Uygulamadan çıkmak istiyor musunuz?",
-      message_logout: "Çıkış yapmak ve uygulamadan çıkmak istiyor musunuz?",
       no: "HAYIR",
       yes: "EVET",
     },
@@ -1336,7 +1320,6 @@ window.languages = {
     },
     exit: {
       message: "Bạn có muốn thoát khỏi ứng dụng không?",
-      message_logout: "Bạn có muốn đăng xuất và thoát khỏi ứng dụng không?",
       no: "KHÔNG",
       yes: "CÓ",
     },

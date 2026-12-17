@@ -1,25 +1,24 @@
+/*
+ * "Exit Crunchyroll?" dialog. Focus starts on Cancel; Back also cancels.
+ * Signing out is not offered here: it lives in the menu.
+ */
 window.exit = {
   id: "exit-screen",
   previous: null,
-  selected: false,
-  logout: false,
+  confirm: false, // true when "Exit" has the focus
 
-  init: function (logout) {
-    var exit_element = document.createElement("div");
-    exit_element.id = exit.id;
-    exit.logout = logout;
-
-    exit_element.innerHTML =
-      '<div class="content">' +
-      '  <div class="window">' +
-      `    <div class="text">${translate.go(`exit.message${exit.logout ? "_logout" : ""}`)}` +
-      '    <div class="buttons">' +
-      `      <div class="button" id="exit-screen-yes">${translate.go('exit.yes')}</div>` +
-      `      <div class="button" id="exit-screen-no">${translate.go('exit.no')}</div>` +
-      "    </div>" +
-      "  </div>" +
-      "</div>";
-    document.body.appendChild(exit_element);
+  init: function () {
+    var element = document.createElement("div");
+    element.id = exit.id;
+    element.innerHTML = `
+      <div class="dialog">
+        <div class="text">${translate.go("exit.message")}</div>
+        <div class="buttons">
+          <div class="button" id="exit-screen-yes">${translate.go("exit.yes")}</div>
+          <div class="button" id="exit-screen-no">${translate.go("exit.no")}</div>
+        </div>
+      </div>`;
+    document.body.appendChild(element);
 
     exit.previous = main.state;
     main.state = exit.id;
@@ -27,15 +26,16 @@ window.exit = {
   },
 
   destroy: function () {
-    document.body.removeChild(document.getElementById(this.id));
+    var element = document.getElementById(exit.id);
+    if (element) {
+      document.body.removeChild(element);
+    }
     main.state = exit.previous;
   },
 
   keyDown: function (event) {
     switch (event.keyCode) {
       case tvKey.IS_KEY_BACK(event.keyCode):
-        exit.destroy();
-        break;
       case tvKey.KEY_EXIT:
         exit.destroy();
         break;
@@ -47,31 +47,29 @@ window.exit = {
         break;
       case tvKey.KEY_ENTER:
       case tvKey.KEY_PANEL_ENTER:
-        exit.action(exit.selected);
+        if (exit.confirm) {
+          exit.quit();
+        } else {
+          exit.destroy();
+        }
         break;
     }
   },
 
-  move: function (selected) {
-    exit.selected = selected;
-    document.getElementById(
-      exit.id + "-" + (selected ? "yes" : "no")
-    ).className = "button selected";
-    document.getElementById(
-      exit.id + "-" + (!selected ? "yes" : "no")
-    ).className = "button";
+  move: function (confirm) {
+    exit.confirm = confirm;
+    document.getElementById(exit.id + "-yes").classList.toggle("selected", confirm);
+    document.getElementById(exit.id + "-no").classList.toggle("selected", !confirm);
   },
 
-  action: function (selected) {
-    if (selected) {
-      if (exit.logout) {
-        session.clear();
-      }
-      typeof electronUtilsRender != "undefined" && electronUtilsRender.exitApp();
-      typeof tizen != "undefined" && tizen.application.getCurrentApplication().exit();
+  quit: function () {
+    if (typeof electronUtilsRender !== "undefined") {
+      electronUtilsRender.exitApp();
+    } else if (typeof tizen !== "undefined") {
+      tizen.application.getCurrentApplication().exit();
     } else {
-      exit.destroy();
+      // webOS and browsers.
+      window.close();
     }
   },
 };
- 
