@@ -44,7 +44,9 @@ window.loading = {
     switch (event.keyCode) {
       case tvKey.IS_KEY_BACK(event.keyCode):
       case tvKey.KEY_EXIT:
-        exit.init(true);
+        // Only leave the app: signing out stays in the menu, where it is
+        // not one Back press away while something is loading.
+        exit.init();
         break;
     }
   },
