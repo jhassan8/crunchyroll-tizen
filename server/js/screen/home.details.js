@@ -123,7 +123,7 @@ window.home_details = {
 
     main.state = home_details.previous;
     // Back on the Home banner: it goes back to full height.
-    if (main.state === home.id && home.position === 0) {
+    if (main.state === home.id && home.shelf && home.shelf.index < 0) {
       $(`#${home.id} .details`).addClass("full");
     }
     home_details.callbacks.destroy && home_details.callbacks.destroy();

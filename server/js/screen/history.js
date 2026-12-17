@@ -120,6 +120,7 @@ window.historyScreen = {
           function (item) {
             var home_element = document.createElement("div");
             home_element.id = home.id;
+            home_element.className = "shelf-screen";
             home_element.innerHTML = `
             <div class="content">
               <div class="details full">

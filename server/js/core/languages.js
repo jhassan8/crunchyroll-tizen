@@ -431,6 +431,7 @@ window.languages = {
     lists: {
       watchlist: "Watchlist",
       empty: "No more lists to show",
+      nothing: "Your watchlist and lists are empty",
     },
     profiles: {
       label: "Who's watching?",
@@ -590,6 +591,7 @@ window.languages = {
     lists: {
       watchlist: "Favoritos",
       empty: "No hay más listas para mostrar",
+      nothing: "Tus favoritos y listas están vacíos",
     },
     profiles: {
       label: "¿Quién está viendo?",
