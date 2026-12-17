@@ -47,14 +47,15 @@ window.main = {
     logout: function () {
       if (document.getElementById(menu.id) != null) menu.destroy();
 
-      var current_id = main.state.replace("-screen", "");
-      if (window[current_id] === undefined) {
-        console.log("Failed to find ID of current screen");
-        menu.init();
-        return;
+      // Screen ids do not always match their object names
+      // ("profiles-screen" is profilesScreen), so look them up by id.
+      var screens = [home, mylist, search, historyScreen, browse, settings, profilesScreen];
+      var current = screens.filter(function (screen) {
+        return screen.id === main.state;
+      })[0];
+      if (current && document.getElementById(current.id)) {
+        current.destroy();
       }
-      if (document.getElementById(main.state) != null)
-        window[current_id].destroy();
       session.clear();
       login.init();
     },
@@ -67,7 +68,10 @@ window.main = {
               main.events.profiles();
             },
             error: function (error) {
+              // Without account data the app cannot continue: sign in again.
               console.log("load_account", error);
+              loading.destroy();
+              login.init();
             },
           });
         },
@@ -80,6 +84,16 @@ window.main = {
     },
 
     profiles: function () {
+      var profiles = session.storage.profiles || [];
+      if (profiles.length === 1) {
+        // A single profile: enter directly, keeping the loading screen.
+        profilesScreen.enter(profiles[0].profile_id, function () {
+          loading.destroy();
+          profilesScreen.init();
+          profilesScreen.error("profiles.error");
+        });
+        return;
+      }
       loading.destroy();
       profilesScreen.init();
     }

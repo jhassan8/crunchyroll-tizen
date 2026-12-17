@@ -225,7 +225,11 @@ window.session = {
 
               return callback.success(json);
             },
-            error: console.error,
+            error: function (error) {
+              // The switch itself worked; only the list refresh failed.
+              console.log("profiles refresh", error);
+              callback.success(json);
+            },
           });
         },
         error: callback.error,

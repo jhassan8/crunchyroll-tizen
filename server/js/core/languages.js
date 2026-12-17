@@ -427,6 +427,8 @@ window.languages = {
     profiles: {
       label: "Who's watching?",
       change: "change",
+      current: "Current",
+      error: "Could not switch profile. Try again.",
     },
     changelog: {
       title: "What's new in {version}",
@@ -571,6 +573,8 @@ window.languages = {
     profiles: {
       label: "¿Quién está viendo?",
       change: "cambiar",
+      current: "Actual",
+      error: "No se pudo cambiar de perfil. Inténtalo de nuevo.",
     },
     changelog: {
       title: "Novedades de la {version}",

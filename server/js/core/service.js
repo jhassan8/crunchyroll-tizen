@@ -101,12 +101,19 @@ window.service = {
           headers: headers,
           body: params,
         })
-          .then((response) => response.json())
-          .then((json) => {
-            return request.success(json);
+          .then((response) =>
+            response.json().then((json) => ({ ok: response.ok, json: json }))
+          )
+          .then((result) => {
+            // Without a token the switch failed: keep the current session.
+            if (!result.ok || !result.json || !result.json.access_token) {
+              return request.error(result.json || {});
+            }
+            return request.success(result.json);
           })
           .catch((error) => request.error(error));
       },
+      error: request.error,
     });
   },
 

@@ -1,8 +1,12 @@
+/*
+ * Profiles: one centred row. The focused profile grows and the others dim;
+ * only transform and opacity change, so moving the focus is cheap.
+ */
 #profiles-screen {
   width: 100%;
   height: 100%;
   background: #000;
-  overflow: hidden;
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10,80 +14,72 @@
 
 #profiles-screen .content {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#profiles-screen .legend {
+  font-size: 5vh;
+  margin-bottom: 7vh;
+}
+
+#profiles-screen .profiles {
+  display: flex;
   justify-content: center;
-  height: 65vh;
-  min-width: 70vw;
-}
-
-#profiles-screen .content .container {
-  padding: 0 70px;
-  flex: 1;
-  position: relative;
-}
-
-#profiles-screen .content .container-mid {
-  padding: 0 50px;
-  width: 40%;
-  position: relative;
-}
-
-#profiles-screen .content .container-mid ul,
-#profiles-screen .content .container ul {
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-#profiles-screen .content .container-mid ul li,
-#profiles-screen .content .container ul li {
-  opacity: 0.5;
-  margin: 25px;
+#profiles-screen .profiles li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 24vh;
+  margin: 0 2.5vh;
+  opacity: 0.45;
+  transform: scale(0.92);
+  transition: transform 0.15s ease-out, opacity 0.15s ease-out;
+}
+
+#profiles-screen .profiles li img {
+  width: 22vh;
+  height: 22vh;
+  border-radius: 50%;
+  border: 0.6vh solid transparent;
+}
+
+#profiles-screen .profiles li .name {
+  max-width: 100%;
+  margin-top: 2vh;
+  font-size: 2.8vh;
+  text-align: center;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border: 2px solid transparent;
-  display: inline-block;
-  width: 254px;
 }
 
-#profiles-screen .content .container-mid ul li img,
-#profiles-screen .content .container ul li img {
-  border-radius: 50%;
-  border: 10px solid transparent;
-  height: 250px;
-  width: 250px;
+#profiles-screen .profiles li .current {
+  min-height: 2.4vh;
+  margin-top: 0.8vh;
+  font-size: 1.8vh;
+  opacity: 0.6;
+  text-transform: uppercase;
+  letter-spacing: 0.15vh;
 }
 
-#profiles-screen .content .container-mid ul li.selected,
-#profiles-screen .content .container ul li.selected {
+#profiles-screen .profiles li.focus {
   opacity: 1;
+  transform: scale(1);
 }
 
-#profiles-screen .content .container-mid ul li.selected img,
-#profiles-screen .content .container ul li.selected img {
-  border: 10px solid rgba(244, 130, 33, 0.9);
+#profiles-screen .profiles li.focus img {
+  border-color: #f47521;
 }
 
-#profiles-screen .content .container-mid ul li span,
-#profiles-screen .content .container ul li span {
-  color: #fff;
-  font-size: 3vh;
-  width: 100%;
-  display: block;
-  text-align: center;
-  padding: 20px 0;
-}
-
-#profiles-screen .content .container-mid .legend,
-#profiles-screen .content .container .legend {
-  color: #fff;
-  font-size: 6vh;
-  text-align: center;
-  padding: 30px 0;
-}
-
-#profiles-screen .content #settings-details {
-  overflow: hidden;
-}
-
-#profiles-screen .content .container .list-active {
-  height: 100%;
-  margin: 0;
+#profiles-screen .error {
+  min-height: 3vh;
+  margin-top: 5vh;
+  color: #ff6b6b;
+  font-size: 2.4vh;
 }
