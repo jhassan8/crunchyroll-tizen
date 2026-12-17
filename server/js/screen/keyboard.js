@@ -14,6 +14,7 @@ window.keyboard = {
   previous: null,
   input: null,
   send: null,
+  change: null,
   layout: "letters",
   shift: 0, // 0 off, 1 next letter, 2 locked
   row: 0,
@@ -59,9 +60,11 @@ window.keyboard = {
     };
   })(),
 
-  init: function (input, send) {
+  // send: called on "done"; change (optional): called on every edit.
+  init: function (input, send, change) {
     keyboard.input = input;
     keyboard.send = send || null;
+    keyboard.change = change || null;
     keyboard.layout = "letters";
     keyboard.shift = 0;
     keyboard.row = 1;
@@ -111,6 +114,7 @@ window.keyboard = {
     main.state = keyboard.previous;
     keyboard.remoteKeys(false);
     keyboard.send = null;
+    keyboard.change = null;
     keyboard.rows = [];
   },
 
@@ -343,12 +347,19 @@ window.keyboard = {
 
   write: function (text) {
     keyboard.input.value += text;
-    keyboard.preview();
+    keyboard.edited();
   },
 
   backspace: function () {
     keyboard.input.value = keyboard.input.value.slice(0, -1);
+    keyboard.edited();
+  },
+
+  edited: function () {
     keyboard.preview();
+    if (keyboard.change) {
+      keyboard.change(keyboard.input.value);
+    }
   },
 
   done: function () {

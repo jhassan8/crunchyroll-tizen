@@ -1,184 +1,423 @@
+/*
+ * Search: a bar with the search field and filters (type, dubbed in the
+ * user's language), then a grid of posters (grid.js). Before typing it shows
+ * the most popular titles; while typing the results update once the typing
+ * pauses. The filters work on the results already loaded, without asking
+ * again.
+ */
 window.search = {
   id: "search-screen",
-  previous: NaN,
-  input: NaN,
-  position: -1,
-  last_postion: 0,
-  items_per_row: 9,
-  scroll_data: {
-    item_padding: 30,
-    item_height: 390,
-    rows: 10,
-  },
-  data: {
-    result: [],
-  },
+  grid: null,
+  items: [], // popular titles or the results of the query
+  mode: "popular", // "popular" or "results"
+  query: "", // query of the results shown
+  type: "all", // "all", "series" or "movie_listing"
+  dub: false, // only titles with audio in the user's language
+  focus: "bar", // "bar" or "grid"
+  barIndex: 0, // 0 the field, then the filters
+  request: 0, // id of the latest request: older answers are ignored
+  typingTimer: null,
+  toGrid: false, // move to the results when they arrive (after "done")
+  more: false, // more popular titles to load
+  loadingMore: false,
+  columns: 8,
 
   init: function () {
-    var search_element = document.createElement("div");
-    search_element.id = search.id;
-
-    search_element.innerHTML = `
+    var element = document.createElement("div");
+    element.id = search.id;
+    element.className = "shelf-screen";
+    var t = function (key, params) {
+      return translate.go("search." + key, params);
+    };
+    element.innerHTML = `
       <div class="content">
-        <div class="input focus" id="search-screen_input">
-          <input type="text" tabindex="-1" placeholder="${translate.go('search.placeholder')}">
+        <div class="search-bar">
+          <div class="field" data-bar>
+            <i class="fa-solid fa-magnifying-glass"></i><span class="text"></span>
+          </div>
+          <div class="filters">
+            <a class="chip" data-bar data-type="all">${t("all")}</a>
+            <a class="chip" data-bar data-type="series">${t("series")}</a>
+            <a class="chip" data-bar data-type="movie_listing">${t("movies")}</a>
+            <a class="chip toggle" data-bar data-dub>
+              <i class="fa-solid fa-check"></i>${Shelf.escape(
+                t("dub", { language: search.languageName() })
+              )}
+            </a>
+          </div>
         </div>
-        <div class="list-container">
-          <div class="list-container-over" style="grid-template-columns: repeat(${search.items_per_row}, 1fr);"></div>
-        </div>
+        <div class="results-title"></div>
+        <div class="search-grid"></div>
+        <div class="message"></div>
+        <input type="text" tabindex="-1">
         <div class="logo-fixed">
           <img src="server/img/logo-big.png"/>
         </div>
       </div>`;
+    document.body.appendChild(element);
 
-    document.body.appendChild(search_element);
-    search.input = document.getElementById(
-      "search-screen_input"
-    ).firstElementChild;
+    search.items = [];
+    search.mode = "popular";
+    search.query = "";
+    search.type = "all";
+    search.dub = false;
+    search.focus = "bar";
+    search.barIndex = 0;
+    search.showField();
+    search.showFilters();
+    search.selectBar(0);
+    search.loadPopular();
   },
 
   destroy: function () {
-    search.data.result = [];
-    document.body.removeChild(document.getElementById(search.id));
+    clearTimeout(search.typingTimer);
+    search.request++;
+    search.clearGrid();
+    var element = document.getElementById(search.id);
+    if (element) {
+      document.body.removeChild(element);
+    }
   },
 
-  start: function () {
-    loading.start();
-    service.search({
-      data: {
-        query: search.input.value,
-      },
-      success: function (response) {
-        loading.end();
-        search.data.result = mapper.search(response);
-        var elements_content = "";
-        search.data.result.forEach((element, index) => {
-          elements_content += `
-              <div class="item${index === 0 ? " selected" : ""}">
-                <img src="${element.poster}" alt="">
-                <div class="title">${element.title}</div>
-              </div>`;
-        });
+  element: function (selector) {
+    return document.querySelector("#" + search.id + " " + selector);
+  },
 
-        $(".list-container-over").html(elements_content);
-        search.last_postion = 0
-        search.scroll_data.item_height = parseFloat(window.getComputedStyle($(`.list-container-over .item`).get(0)).height.replace("px", ""))
-        search.scroll_data.rows = Math.ceil(search.data.result.length / search.items_per_row)
+  input: function () {
+    return search.element("input");
+  },
+
+  // "Español (América Latina)" for es-419: the audio of the dub filter is
+  // the language chosen in the settings.
+  languageName: function () {
+    var code = session.storage.language;
+    return (session.languages.audios && session.languages.audios[code]) || code;
+  },
+
+  /* ---------- loading ---------- */
+
+  loadPopular: function () {
+    var request = ++search.request;
+    search.loadingMore = false;
+    loading.start();
+    service.popular({
+      success: function (response) {
+        if (request !== search.request) {
+          return;
+        }
+        loading.end();
+        search.more = search.hasMore(response, 0);
+        search.show("popular", "", mapper.mapItems(response && response.data));
       },
       error: function (error) {
-        loading.end();
         console.log(error);
+        if (request === search.request) {
+          loading.end();
+          search.show("popular", "", []);
+        }
       },
     });
   },
 
-  toggleFocus: function (newIndex) {
-    if (newIndex < 0) {
-      $("#search-screen_input").addClass("focus");
-      $(".list-container").removeClass("focus");
-      search.last_postion = search.position >= 0 ? search.position : search.last_postion
-      newIndex = -1
-    } else {
-      if(search.position == -1) {
-        $("#search-screen_input").removeClass("focus");
-        $(".list-container").addClass("focus");
-      }
-      if (newIndex >= search.data.result.length) newIndex = search.data.result.length - 1
-      $(`.list-container .item`).removeClass("selected");
-      $(`.list-container .item`).eq(newIndex).addClass("selected");
-    }
-    search.position = newIndex
+  hasMore: function (response, start) {
+    var count = ((response && response.data) || []).length;
+    return count > 0 && start + count < ((response && response.total) || 0);
   },
-  
-  scroll: function () {
-    if (search.data.result.length == 0) return
-    var current_row = Math.floor(search.position / search.items_per_row)
-    if (current_row < 2) {
-      $(".list-container-over").get(0).style.marginTop = '0px'
-    } else if ( !( current_row + 1 >= search.scroll_data.rows)) {
-      current_row = current_row - 1
-      $(".list-container-over").get(0).style.marginTop = `-${(current_row * (search.scroll_data.item_height + search.scroll_data.item_padding))}px`
+
+  // The next page of popular titles, once the focus is on the last two rows.
+  // It goes through the filters like the rest.
+  loadMore: function () {
+    var grid = search.grid;
+    if (
+      search.mode !== "popular" ||
+      !search.more ||
+      search.loadingMore ||
+      !grid ||
+      grid.index < grid.items.length - search.columns * 2
+    ) {
+      return;
+    }
+    var request = search.request;
+    var start = search.items.length;
+    search.loadingMore = true;
+    service.popular({
+      data: { start: start },
+      success: function (response) {
+        search.loadingMore = false;
+        if (request !== search.request || !search.grid) {
+          return;
+        }
+        var items = mapper.mapItems(response && response.data);
+        search.more = search.hasMore(response, start);
+        search.items = search.items.concat(items);
+        search.grid.add(search.filter(items));
+      },
+      error: function (error) {
+        console.log(error);
+        search.loadingMore = false;
+      },
+    });
+  },
+
+  // Fewer than two letters show the popular titles again.
+  run: function (query) {
+    query = query.trim();
+    if (query.length < 2) {
+      if (search.mode !== "popular") {
+        search.loadPopular();
+      }
+      return;
+    }
+    if (query === search.query && search.mode === "results") {
+      search.goToResults();
+      return;
+    }
+    var request = ++search.request;
+    loading.start();
+    service.search({
+      data: { query: query },
+      success: function (response) {
+        if (request !== search.request) {
+          return;
+        }
+        loading.end();
+        search.show("results", query, mapper.search(response));
+      },
+      error: function (error) {
+        console.log(error);
+        if (request === search.request) {
+          loading.end();
+          search.show("results", query, []);
+        }
+      },
+    });
+  },
+
+  show: function (mode, query, items) {
+    if (!document.getElementById(search.id)) {
+      return;
+    }
+    search.mode = mode;
+    search.query = query;
+    search.items = items;
+    search.render();
+    search.goToResults();
+  },
+
+  /* ---------- results ---------- */
+
+  filtered: function () {
+    return search.filter(search.items);
+  },
+
+  filter: function (items) {
+    var language = session.storage.language;
+    return items.filter(function (item) {
+      if (search.type !== "all" && item.type !== search.type) {
+        return false;
+      }
+      return !search.dub || ((item.meta && item.meta.audio) || []).indexOf(language) >= 0;
+    });
+  },
+
+  clearGrid: function () {
+    if (search.grid) {
+      search.grid.destroy();
+      search.grid = null;
     }
   },
 
+  render: function () {
+    var list = search.filtered();
+    var t = function (key, params) {
+      return translate.go("search." + key, params);
+    };
+    search.clearGrid();
+    search.element(".results-title").textContent =
+      search.mode === "popular" ? t("popular") : t("results", { query: search.query });
+
+    var message = "";
+    if (!list.length && search.items.length) {
+      message = t("none_filtered");
+    } else if (!list.length && search.mode === "results") {
+      message = t("none", { query: search.query });
+    }
+    search.element(".message").textContent = message;
+    search.element(".search-grid").innerHTML = "";
+
+    if (list.length) {
+      search.grid = new Grid(search.element(".search-grid"), list, {
+        columns: search.columns,
+        posters: true,
+        fill: true,
+        caption: search.caption,
+      });
+      search.grid.activate(search.focus === "grid");
+    } else if (search.focus === "grid") {
+      search.focusBar();
+    }
+  },
+
+  // After "done" on the keyboard the focus goes to the first result.
+  goToResults: function () {
+    if (search.toGrid && search.grid) {
+      search.focusGrid();
+    }
+    search.toGrid = false;
+  },
+
+  // Title and "2019 · Series" under the poster.
+  caption: function (item) {
+    var meta = item.meta || {};
+    var parts = [];
+    if (meta.year) {
+      parts.push(meta.year);
+    }
+    parts.push(translate.go(item.type === "movie_listing" ? "search.movie" : "search.serie"));
+    return `
+      <div class="name">${Shelf.escape(item.title || "")}</div>
+      <div class="sub">${Shelf.escape(parts.join(" · "))}</div>`;
+  },
+
+  /* ---------- the bar: field and filters ---------- */
+
+  showField: function () {
+    var value = search.input().value;
+    var text = search.element(".field .text");
+    text.textContent = value || translate.go("search.placeholder");
+    search.element(".field").classList.toggle("empty", !value);
+  },
+
+  showFilters: function () {
+    var chips = document.querySelectorAll("#" + search.id + " .chip[data-type]");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle("active", chips[i].getAttribute("data-type") === search.type);
+    }
+    search.element(".chip[data-dub]").classList.toggle("active", search.dub);
+  },
+
+  bar: function () {
+    return Array.prototype.slice.call(document.querySelectorAll("#" + search.id + " [data-bar]"));
+  },
+
+  selectBar: function (index) {
+    var items = search.bar();
+    search.barIndex = Math.max(0, Math.min(items.length - 1, index));
+    items.forEach(function (item, i) {
+      item.classList.toggle("selected", search.focus === "bar" && i === search.barIndex);
+    });
+  },
+
+  focusBar: function () {
+    search.focus = "bar";
+    if (search.grid) {
+      search.grid.activate(false);
+    }
+    search.selectBar(search.barIndex);
+  },
+
+  focusGrid: function () {
+    if (!search.grid) {
+      return;
+    }
+    search.focus = "grid";
+    search.selectBar(search.barIndex);
+    search.grid.activate(true);
+  },
+
+  openKeyboard: function () {
+    keyboard.init(
+      search.input(),
+      function () {
+        clearTimeout(search.typingTimer);
+        search.showField();
+        search.toGrid = true;
+        search.run(search.input().value);
+      },
+      function () {
+        // Search once the typing pauses.
+        search.showField();
+        clearTimeout(search.typingTimer);
+        search.typingTimer = setTimeout(function () {
+          search.run(search.input().value);
+        }, 700);
+      }
+    );
+  },
+
+  pressBar: function () {
+    var item = search.bar()[search.barIndex];
+    if (item.classList.contains("field")) {
+      search.openKeyboard();
+    } else if (item.hasAttribute("data-dub")) {
+      search.dub = !search.dub;
+      search.showFilters();
+      search.render();
+    } else {
+      search.type = item.getAttribute("data-type");
+      search.showFilters();
+      search.render();
+    }
+  },
+
+  /* ---------- keys ---------- */
+
   keyDown: function (event) {
-    switch (event.keyCode) {
-      case tvKey.IS_KEY_BACK(event.keyCode):
-        if (search.position === -1) {
+    var key = event.keyCode;
+    if (search.focus === "grid") {
+      search.gridKey(key);
+      return;
+    }
+    if (tvKey.IS_KEY_BACK(key) === key) {
+      menu.open();
+      return;
+    }
+    switch (key) {
+      case tvKey.KEY_LEFT:
+        if (search.barIndex === 0) {
           menu.open();
         } else {
-          search.toggleFocus(-1)
+          search.selectBar(search.barIndex - 1);
         }
         break;
-      case tvKey.KEY_NEXT:
-        break;
-      case tvKey.KEY_UP:
-        search.toggleFocus(search.position - search.items_per_row)
-        search.scroll()
+      case tvKey.KEY_RIGHT:
+        search.selectBar(search.barIndex + 1);
         break;
       case tvKey.KEY_DOWN:
-        var to_index = search.position + search.items_per_row
-        if(search.position == -1) to_index = search.last_postion
-        search.toggleFocus(to_index)
-        search.scroll();
-        break;
-      case tvKey.KEY_LEFT:
-        if(search.position % search.items_per_row == 0) 
-          menu.open()
-        else 
-          search.toggleFocus(search.position - 1)
-        break;
-      case tvKey.KEY_RIGHT:
-        if((search.position + 1) % search.items_per_row == 0) return
-        search.toggleFocus(search.position + 1)
+        search.focusGrid();
         break;
       case tvKey.KEY_ENTER:
       case tvKey.KEY_PANEL_ENTER:
-        if (this.position === -1) {
-          keyboard.init(search.input, search.start);
-        } else {
-          home_details.init(
-            search.data.result[search.position],
-            function (item) {
-              var home_element = document.createElement("div");
-              home_element.id = home.id;
-              home_element.className = "shelf-screen";
-              home_element.innerHTML = `
-            <div class="content">
-              <div class="details full">
-                <div class="background">
-                  <img src="${item.background}">
-                </div>
-                <div class="info">
-                  <div class="title resize">${item.title}</div>
-                  <div class="description resize">${item.description}</div>
-                  <div class="buttons">
-                    <a class="selected">Play</a>
-                    <a>More information</a>
-                  </div>
-                </div>
-              </div>
-              <div class="logo-fixed">
-                <img src="server/img/logo-big.png"/>
-              </div>
-            </div>`;
+        search.pressBar();
+        break;
+    }
+  },
 
-              document.getElementById(search.id).style.display = "none";
-              document.body.appendChild(home_element);
-
-              var title = $(".details .info .title")[0];
-              title.style.fontSize = title.scrollHeight > title.clientHeight ? '3.5vh' : '5vh';
-
-              var description = $(".details .info .description")[0];
-              description.style.fontSize = description.scrollHeight > description.clientHeight ? '2vh' : '2.5vh';
-            },
-            function () {
-              document.getElementById(search.id).style.display = "block";
-              home.destroy();
-              search.toggleFocus(search.position)
-            }
-          );
+  gridKey: function (key) {
+    var grid = search.grid;
+    if (tvKey.IS_KEY_BACK(key) === key) {
+      search.focusBar();
+      return;
+    }
+    switch (key) {
+      case tvKey.KEY_UP:
+        if (grid.move(key) === "top") {
+          search.focusBar();
         }
+        break;
+      case tvKey.KEY_DOWN:
+      case tvKey.KEY_RIGHT:
+        grid.move(key);
+        search.loadMore();
+        break;
+      case tvKey.KEY_LEFT:
+        if (grid.move(key) === "start") {
+          menu.open();
+        }
+        break;
+      case tvKey.KEY_ENTER:
+      case tvKey.KEY_PANEL_ENTER:
+        Shelf.openDetails(search.id, grid.item());
         break;
     }
   },

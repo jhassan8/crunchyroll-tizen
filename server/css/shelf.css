@@ -418,3 +418,71 @@
   bottom: 0;
   border: 0.4vh solid rgba(255, 255, 255, 0.6);
 }
+
+/* A grid that fills the width from the side menu to 3vw from the right edge
+   (where the logo is): 89vw split in N tiles minus their margins. The track
+   is a little wider than the exact sum, so rounding never pushes a tile to
+   the next row. Each tile has the card and, optionally, a caption. */
+.shelf-screen .content .grid-fill .grid-track {
+  width: 89.3vw;
+}
+
+.shelf-screen .content .grid-fill .tile {
+  margin: 0.6vh 0.75vh 2.2vh;
+}
+
+.shelf-screen .content .grid-cols-5 .tile {
+  width: calc((89vw - 7.5vh) / 5);
+}
+
+.shelf-screen .content .grid-cols-8 .tile {
+  width: calc((89vw - 12vh) / 8);
+}
+
+/* The card keeps its shape at any width: the height comes from the padding
+   (a % of the width). 16:9 for wide cards, 2:3 for posters. */
+.shelf-screen .content .grid-fill .tile .card {
+  display: block;
+  width: 100%;
+  height: 0;
+  padding-bottom: 56.25%;
+  margin: 0;
+}
+
+.shelf-screen .content .grid-fill .tile .card.serie {
+  padding-bottom: 150%;
+}
+
+.shelf-screen .content .grid-fill .tile .card img {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.shelf-screen .content .tile .caption {
+  padding-top: 1vh;
+  opacity: 0.55;
+}
+
+.shelf-screen .content .tile.focused .caption {
+  opacity: 1;
+}
+
+.shelf-screen .content .tile .caption .name,
+.shelf-screen .content .tile .caption .sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shelf-screen .content .tile .caption .name {
+  color: #fff;
+  font-size: 2vh;
+  font-weight: bold;
+}
+
+.shelf-screen .content .tile .caption .sub {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1.8vh;
+  margin-top: 0.4vh;
+}

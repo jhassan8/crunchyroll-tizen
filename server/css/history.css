@@ -43,72 +43,25 @@
   display: none;
 }
 
-#history-screen .content .grid {
-  height: auto;
+/* The grid takes the rest of the screen, down to its bottom edge. */
+#history-screen .content {
+  display: flex;
+  flex-direction: column;
 }
 
+#history-screen .content .history-grid {
+  flex: 1;
+  min-height: 0;
+}
+
+#history-screen .content .grid,
 #history-screen .content .grid-viewport {
-  height: 82vh;
-}
-
-/* Five tiles fill the width from the side menu to 3vw from the right edge
-   (where the logo is): 89vw, each tile 1/5 minus its margins. A little
-   wider than the exact sum, so rounding never pushes one to the next row. */
-#history-screen .content .grid-track {
-  width: 89.3vw;
-}
-
-#history-screen .content .tile {
-  width: calc((89vw - 7.5vh) / 5);
-  margin: 0.6vh 0.75vh 2.2vh;
-}
-
-/* 16:9 at any width: the height comes from the padding (a % of the width). */
-#history-screen .content .tile .card {
-  display: block;
-  width: 100%;
-  height: 0;
-  padding-bottom: 56.25%;
-  margin: 0;
-}
-
-#history-screen .content .tile .card img {
-  position: absolute;
-  top: 0;
-  left: 0;
+  height: 100%;
 }
 
 /* The caption says how much is left: no badge on the card. */
 #history-screen .content .tile .card .remaining {
   display: none;
-}
-
-#history-screen .content .caption {
-  padding-top: 1vh;
-  opacity: 0.55;
-}
-
-#history-screen .content .tile.focused .caption {
-  opacity: 1;
-}
-
-#history-screen .content .caption .name,
-#history-screen .content .caption .sub {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#history-screen .content .caption .name {
-  color: #fff;
-  font-size: 2vh;
-  font-weight: bold;
-}
-
-#history-screen .content .caption .sub {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 1.8vh;
-  margin-top: 0.4vh;
 }
 
 /* The menu on a card: watch or remove. The focus ring stays on top. */

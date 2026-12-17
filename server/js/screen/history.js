@@ -83,6 +83,7 @@ window.historyScreen = {
     </div>`;
     if (!empty) {
       historyScreen.grid = new Grid(element.querySelector(".history-grid"), historyScreen.data, {
+        fill: true,
         caption: historyScreen.caption,
       });
     }

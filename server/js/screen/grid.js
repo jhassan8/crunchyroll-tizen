@@ -5,6 +5,9 @@
  * and images are kept only around the focused row.
  *
  *   var grid = new Grid(container, items, {
+ *     columns: 5,                                                  // default 5
+ *     posters: false,    // true: series as posters, else wide cards
+ *     fill: false,       // true: the columns fill the screen width
  *     caption: function (item) { return "html under the card"; }, // optional
  *     onFocus: function (item) {},                                 // optional
  *   });
@@ -24,21 +27,12 @@ window.Grid = function (container, items, options) {
   this.imagesTimer = null;
   this.focusTimer = null;
 
-  var caption = this.options.caption;
+  var classes = this.options.fill ? " grid-fill grid-cols-" + this.columns : "";
   container.innerHTML = `
-    <div class="grid">
+    <div class="grid${classes}">
       ${this.options.title ? `<div class="grid-title">${Shelf.escape(this.options.title)}</div>` : ""}
       <div class="grid-viewport">
-        <div class="grid-track">
-          ${this.items
-            .map(function (item) {
-              var card = Shelf.cardHtml(item, true);
-              return caption
-                ? `<div class="tile">${card}<div class="caption">${caption(item)}</div></div>`
-                : card;
-            })
-            .join("")}
-        </div>
+        <div class="grid-track">${this.tilesHtml(this.items)}</div>
         <div class="rows-fade"></div>
       </div>
     </div>`;
@@ -53,6 +47,36 @@ window.Grid = function (container, items, options) {
   Shelf.watchImages(this.element);
   this.focus(0);
   this.syncImages(); // the first screen at once
+};
+
+Grid.prototype.tilesHtml = function (items) {
+  var caption = this.options.caption;
+  var wide = !this.options.posters;
+  return items
+    .map(function (item) {
+      var card = Shelf.cardHtml(item, wide);
+      return caption
+        ? `<div class="tile">${card}<div class="caption">${caption(item)}</div></div>`
+        : card;
+    })
+    .join("");
+};
+
+// Adds items at the end (lists that load more while the user goes down).
+Grid.prototype.add = function (items) {
+  if (!items.length) {
+    return;
+  }
+  var holder = document.createElement("div");
+  holder.innerHTML = this.tilesHtml(items);
+  while (holder.firstElementChild) {
+    var tile = holder.firstElementChild;
+    this.track.appendChild(tile);
+    this.tiles.push(tile);
+    this.cards.push(tile.classList.contains("card") ? tile : tile.querySelector(".card"));
+  }
+  this.items = this.items.concat(items);
+  this.syncImages();
 };
 
 Grid.prototype.item = function () {

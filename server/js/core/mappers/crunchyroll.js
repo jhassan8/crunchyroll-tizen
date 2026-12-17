@@ -167,29 +167,13 @@ window.mapper = {
     });
   },
 
+  // Series and movies of a search, mapped like any other item.
   search: function (response) {
-    return response.data.reduce(
-      (acum, elem) =>
-        elem.type === "series" || elem.type === "movie_listing"
-          ? [
-              ...acum,
-              ...elem.items.map((item) => ({
-                display: "serie",
-                type: item.type,
-                id: item.id,
-                title: item.title,
-                description: item.description,
-                background: mapper.preventImageErrorTest(function () {
-                  return item.images.poster_wide[0][5].source;
-                }, item.id),
-                poster: mapper.preventImageErrorTest(function () {
-                  return item.images.poster_tall[0][2].source;
-                }),
-              })),
-            ]
-          : acum,
-      []
-    );
+    return ((response && response.data) || []).reduce(function (all, group) {
+      return group.type === "series" || group.type === "movie_listing"
+        ? all.concat(mapper.mapItems(group.items))
+        : all;
+    }, []);
   },
 
   // Watch history: episodes mapped like any other item, plus the episode's
@@ -334,6 +318,7 @@ window.mapper = {
         episode && item.title !== episode.series_title ? item.title : undefined,
       sub: !!source.is_subbed,
       dub: !!source.is_dubbed,
+      audio: source.audio_locales || [],
       genres: (source.tenant_categories || []).slice(0, 3),
     };
   },

@@ -308,7 +308,9 @@ window.service = {
         headers.append("Authorization", `Bearer ${storage.access_token}`);
         headers.append("Content-Type", "application/x-www-form-urlencoded");
         fetch(
-          `${service.api.url}/content/v2/discover/search?q=${request.data.query}&type=series,movie_listing&n=100&locale=${storage.language}`,
+          `${service.api.url}/content/v2/discover/search?q=${encodeURIComponent(
+            request.data.query
+          )}&type=series,movie_listing&n=100&locale=${storage.language}`,
           {
             headers: headers,
           }
@@ -316,6 +318,34 @@ window.service = {
           .then((response) => response.json())
           .then((json) => request.success(json))
           .catch((error) => request.error(error));
+      },
+      error: function (error) {
+        request.error(error);
+      },
+    });
+  },
+
+  // The most popular series and movies (search before typing anything),
+  // a page of 48 from data.start.
+  popular: function (request) {
+    return session.refresh({
+      success: function (storage) {
+        var headers = new Headers();
+        headers.append("Authorization", `Bearer ${storage.access_token}`);
+        fetch(
+          `${service.api.url}/content/v2/discover/browse?n=48&start=${
+            (request.data && request.data.start) || 0
+          }&sort_by=popularity&locale=${storage.language}`,
+          {
+            headers: headers,
+          }
+        )
+          .then((response) => response.json())
+          .then((json) => request.success(json))
+          .catch((error) => request.error(error));
+      },
+      error: function (error) {
+        request.error(error);
       },
     });
   },
