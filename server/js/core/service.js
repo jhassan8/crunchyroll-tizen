@@ -19,14 +19,29 @@ window.service = {
       scope: "offline_access",
     });
 
+    // An error answer (expired token, rate limit...) is an error, never a
+    // token: storing it would empty the session.
     fetch(`${service.api.url}/auth/v1/token`, {
       method: "POST",
       headers: headers,
       body: params,
     })
-      .then((response) => response.json())
-      .then((json) => request.success(json))
-      .catch((error) => request.error(error));
+      .then(function (response) {
+        return response.json().then(function (json) {
+          if (!response.ok || !json.access_token) {
+            throw { status: response.status, error: json && json.error };
+          }
+          return json;
+        });
+      })
+      .then(
+        function (json) {
+          request.success(json);
+        },
+        function (error) {
+          request.error(error);
+        }
+      );
   },
 
   profile: function (request) {

@@ -97,31 +97,61 @@ window.session = {
     return session.update();
   },
 
-  refresh: function (callback) {
-    if (session.isExpired()) {
-      service.refresh({
-        data: {
-          refresh_token: session.storage.refresh_token,
-        },
-        success: function (response) {
-          session.storage.expires_in = new Date().setSeconds(
-            new Date().getSeconds() + response.expires_in
-          );
-          session.storage.id = response.account_id;
-          session.storage.country = response.country;
-          session.storage.token_type = response.token_type;
-          session.storage.access_token = response.access_token;
-          session.storage.refresh_token = response.refresh_token;
+  refreshing: null, // callbacks waiting for the renewal in progress
 
-          callback.success(session.update());
-        },
-        error: function (error) {
-          callback.error(error);
-        },
-      });
+  // Renews the access token when it has expired (it lasts 5 minutes).
+  // Only one renewal runs at a time: the home asks for all its rows at once,
+  // and Crunchyroll replaces the refresh token on every renewal, so parallel
+  // renewals with the same token fail. Calls that arrive meanwhile wait for
+  // the same result. A failed renewal keeps the stored tokens.
+  refresh: function (callback) {
+    if (!session.isExpired()) {
+      callback.success(session.storage);
       return;
     }
-    callback.success(session.storage);
+    if (session.refreshing) {
+      session.refreshing.push(callback);
+      return;
+    }
+    session.refreshing = [callback];
+    service.refresh({
+      data: {
+        refresh_token: session.storage.refresh_token,
+      },
+      success: function (response) {
+        session.storage.expires_in = new Date().setSeconds(
+          new Date().getSeconds() + response.expires_in
+        );
+        session.storage.id = response.account_id;
+        session.storage.country = response.country;
+        session.storage.token_type = response.token_type;
+        session.storage.access_token = response.access_token;
+        session.storage.refresh_token =
+          response.refresh_token || session.storage.refresh_token;
+        session.update();
+        session.refreshed("success", session.storage);
+      },
+      error: function (error) {
+        console.log("session refresh", error);
+        session.refreshed("error", error);
+      },
+    });
+  },
+
+  // Answers every call waiting for the renewal. One failing callback does
+  // not leave the others waiting.
+  refreshed: function (result, value) {
+    var callbacks = session.refreshing || [];
+    session.refreshing = null;
+    callbacks.forEach(function (callback) {
+      try {
+        if (callback[result]) {
+          callback[result](value);
+        }
+      } catch (error) {
+        console.log("session refresh callback", error);
+      }
+    });
   },
 
   cookies: function (callback) {
