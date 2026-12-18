@@ -21,7 +21,7 @@
     "webos-build": "grunt offline-webos",
     "webos-build-online": "grunt online-webos",
     "webos-package": "ares-package dist --no-minify",
-    "webos-install": "ares-install com.crunchyroll.webos_1.0.0_all.ipk",
+    "webos-install": "ares-install com.difix.crunchyroll_1.0.0_all.ipk",
     "webos-run": "ares-launch com.difix.crunchyroll"
   },
   "repository": {
