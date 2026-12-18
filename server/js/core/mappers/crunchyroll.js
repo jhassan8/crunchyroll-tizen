@@ -53,6 +53,208 @@ window.mapper = {
     }
   },
 
+  /* ---------- home from the web's feed (/f/v1/home) ---------- */
+
+  homeFirstRows: 12, // rows asked for before the home shows; the rest after
+
+  // The hero and the rows the app can show, from the feed's components.
+  // The first rows load now; home.data.main.pending keeps the others.
+  homeFeed: function (feed, callback) {
+    var children = feed.children || [];
+    var hero = children.filter(function (child) {
+      return child.type === "HeroMediaCard" && child.props && child.props.contentId;
+    })[0];
+    var rows = children.map(mapper.feedRow).filter(function (row) {
+      return row;
+    });
+    var first = rows.slice(0, mapper.homeFirstRows);
+    home.data.main = {
+      banner: null,
+      lists: [],
+      pending: rows.slice(mapper.homeFirstRows),
+    };
+    var lists = [];
+    var waiting = first.length + 1;
+    var finish = function () {
+      if (--waiting > 0) {
+        return;
+      }
+      home.data.main.lists = lists.filter(function (list) {
+        return list && list.items.length;
+      });
+      if (!home.data.main.lists.length) {
+        callback.error && callback.error(new Error("no rows in the home feed"));
+        return;
+      }
+      if (!home.data.main.banner) {
+        home.data.main.banner = home.data.main.lists[0].items[0];
+      }
+      callback.success();
+    };
+    first.forEach(function (row, index) {
+      mapper.feedRowItems(row, function (items) {
+        lists[index] = { title: row.title, items: items };
+        finish();
+      });
+    });
+    if (hero) {
+      mapper.objects([hero.props.contentId], function (items) {
+        home.data.main.banner = items[0] || null;
+        finish();
+      });
+    } else {
+      finish();
+    }
+  },
+
+  // A feed component as a row: { title, kind, link }, or null for those
+  // the app does not show (ads, music, news...).
+  feedRow: function (child) {
+    var props = child.props || {};
+    switch (child.type) {
+      case "PersonalizedCollection":
+        return props.link ? { title: props.title, kind: "personalized", link: props.link } : null;
+      case "RecentEpisodesCollection":
+        return props.link ? { title: props.title, kind: "link", link: props.link } : null;
+      case "HistoryCollection":
+        return { title: props.title, kind: "history" };
+      case "WatchlistCollection":
+        return { title: props.title, kind: "watchlist" };
+    }
+    return null;
+  },
+
+  // The items of a feed row (an empty list when it fails).
+  feedRowItems: function (row, done) {
+    var fail = function (error) {
+      console.log("home row", row.title, error);
+      done([]);
+    };
+    switch (row.kind) {
+      case "personalized":
+        // Recommendations: series ids, then their objects.
+        service.get({
+          data: { path: row.link },
+          success: function (response) {
+            var ids = [];
+            ((response && response.recommendations) || []).forEach(function (item) {
+              var id = item.seriesId || item.contentItemId;
+              if (id && ids.indexOf(id) < 0) {
+                ids.push(id);
+              }
+            });
+            mapper.objects(ids.slice(0, 20), done);
+          },
+          error: fail,
+        });
+        break;
+      case "link":
+        service.get({
+          data: { path: row.link.replace(/n=\d+/, "n=20") },
+          success: function (response) {
+            done(mapper.mapItems(response && response.data));
+          },
+          error: fail,
+        });
+        break;
+      case "history":
+        // Continue watching: one card per series, the latest episode.
+        service.history({
+          success: function (response) {
+            var seen = {};
+            done(
+              mapper
+                .mapItems(response && response.data)
+                .filter(function (item) {
+                  if (seen[item.id]) {
+                    return false;
+                  }
+                  seen[item.id] = true;
+                  return true;
+                })
+                .slice(0, 20)
+            );
+          },
+          error: fail,
+        });
+        break;
+      case "watchlist":
+        service.getWatchList({
+          success: function (response) {
+            done(mapper.mapItems(response && response.data).slice(0, 20));
+          },
+          error: fail,
+        });
+        break;
+      default:
+        done([]);
+    }
+  },
+
+  // Series, movies or episodes by id, mapped, in the order of the ids.
+  objects: function (ids, done) {
+    if (!ids.length) {
+      done([]);
+      return;
+    }
+    service.get({
+      data: { path: "/content/v2/cms/objects/" + ids.join() },
+      success: function (response) {
+        var byId = {};
+        ((response && response.data) || []).forEach(function (object) {
+          byId[object.id] = object;
+        });
+        done(
+          mapper.mapItems(
+            ids
+              .map(function (id) {
+                return byId[id];
+              })
+              .filter(function (object) {
+                return object;
+              })
+          )
+        );
+      },
+      error: function (error) {
+        console.log("objects", error);
+        done([]);
+      },
+    });
+  },
+
+  // The rows not loaded yet, two at a time and in order, each added to the
+  // home as it arrives (add(lists)). Stops when stop() says so.
+  homePending: function (add, stop) {
+    var pending = home.data.main && home.data.main.pending;
+    if (!pending || !pending.length || stop()) {
+      return;
+    }
+    var batch = pending.slice(0, 2);
+    var lists = [];
+    var waiting = batch.length;
+    batch.forEach(function (row, index) {
+      mapper.feedRowItems(row, function (items) {
+        lists[index] = { title: row.title, items: items };
+        if (--waiting > 0) {
+          return;
+        }
+        if (stop()) {
+          return;
+        }
+        pending.splice(0, batch.length);
+        var ready = lists.filter(function (list) {
+          return list.items.length;
+        });
+        if (ready.length) {
+          home.data.main.lists = home.data.main.lists.concat(ready);
+          add(ready);
+        }
+        mapper.homePending(add, stop);
+      });
+    });
+  },
+
   load: (item, index, callback) => {
     session.refresh({
       success: function (storage) {

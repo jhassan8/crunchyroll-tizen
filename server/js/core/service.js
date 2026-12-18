@@ -3,6 +3,7 @@ window.service = {
     url: "https://beta-api.crunchyroll.com",
     static: "https://static.crunchyroll.com",
     drm: "https://cr-play-service.prd.crunchyrollsvc.com",
+    web: "https://www.crunchyroll.com", // the web's own services (home feed)
     //url: "http://api.crunchyroll.local",
     //static: "http://static.crunchyroll.local",
     auth: "Basic eHVuaWh2ZWRidDNtYmlzdWhldnQ6MWtJUzVkeVR2akUwX3JxYUEzWWVBaDBiVVhVbXhXMTE=",
@@ -222,6 +223,53 @@ window.service = {
           {
             headers: headers,
           }
+        )
+          .then((response) => response.json())
+          .then((json) => request.success(json))
+          .catch((error) => request.error(error));
+      },
+      error: function (error) {
+        request.error(error);
+      },
+    });
+  },
+
+  // The home of the web (/f/v1/home): a tree of components (hero, personal
+  // collections, continue watching...), the one Crunchyroll keeps up to date.
+  homeFeed: function (request) {
+    return session.refresh({
+      success: function (storage) {
+        var headers = new Headers();
+        headers.append("Authorization", `Bearer ${storage.access_token}`);
+        fetch(`${service.api.web}/f/v1/home?locale=${storage.language}`, { headers: headers })
+          .then((response) => response.json())
+          .then(function (json) {
+            if (!json || !json.children || !json.children.length) {
+              throw new Error("empty home feed");
+            }
+            request.success(json);
+          })
+          .catch((error) => request.error(error));
+      },
+      error: function (error) {
+        request.error(error);
+      },
+    });
+  },
+
+  // A Crunchyroll path from a feed: "/v1/..." lives on the web host,
+  // "/content/..." on the API. Locale and audio are added.
+  get: function (request) {
+    return session.refresh({
+      success: function (storage) {
+        var path = request.data.path;
+        var host = /^\/content\//.test(path) ? service.api.url : service.api.web;
+        var separator = path.indexOf("?") >= 0 ? "&" : "?";
+        var headers = new Headers();
+        headers.append("Authorization", `Bearer ${storage.access_token}`);
+        fetch(
+          `${host}${path}${separator}locale=${storage.language}&preferred_audio_language=${storage.account.audio}`,
+          { headers: headers }
         )
           .then((response) => response.json())
           .then((json) => request.success(json))

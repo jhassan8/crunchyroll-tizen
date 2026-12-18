@@ -241,6 +241,36 @@ Shelf.prototype.restore = function (state) {
   this.syncImages();
 };
 
+// Adds rows at the end (rows that load after the shelf shows).
+Shelf.prototype.append = function (lists) {
+  var self = this;
+  lists = lists.filter(function (list) {
+    return list.items && list.items.length;
+  });
+  if (!lists.length) {
+    return;
+  }
+  var holder = document.createElement("div");
+  holder.innerHTML = lists.map(Shelf.rowHtml).join("");
+  var elements = Array.prototype.slice.call(holder.children);
+  elements.forEach(function (element, i) {
+    self.track.appendChild(element);
+    var track = element.querySelector(".row-track");
+    self.lists.push(lists[i]);
+    self.rows.push({
+      list: lists[i],
+      element: element,
+      track: track,
+      cards: Array.prototype.slice.call(track.children),
+      col: 0,
+      from: 0,
+      to: -1,
+    });
+    track.firstElementChild.classList.add("current");
+  });
+  this.syncImages();
+};
+
 // Adds items at the end of a row (lazy loading of long lists).
 Shelf.prototype.add = function (row, items) {
   if (!items.length) {

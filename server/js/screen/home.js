@@ -51,6 +51,7 @@ window.home = {
       },
     });
     home.loadBanner(banner);
+    home.loadPending();
 
     main.state = home.id;
     changelog.init();
@@ -270,6 +271,23 @@ window.home = {
     );
   },
 
+  // Rows of the feed still to load: added at the end as they arrive, while
+  // this home (the same data) is on screen.
+  loadPending: function () {
+    var data = home.data.main;
+    if (home.fromCategory.state || !data || !data.pending) {
+      return;
+    }
+    mapper.homePending(
+      function (lists) {
+        home.shelf.append(lists);
+      },
+      function () {
+        return !home.shelf || home.fromCategory.state || home.data.main !== data;
+      }
+    );
+  },
+
   // The home from the menu: at once and where it was when its data is
   // still fresh (screenCache), else asked again.
   restart: function () {
@@ -284,15 +302,35 @@ window.home = {
     }
     loading.start();
     home.data.main = null;
-    service.home({
-      success: function (response) {
-        mapper.home(response, {
-          success: function () {
-            screenCache.set("home", home.data.main);
-            home.init();
-            loading.end();
+    var show = function () {
+      screenCache.set("home", home.data.main);
+      home.init();
+      loading.end();
+    };
+    // The web's feed (up to date); the old one if it fails.
+    service.homeFeed({
+      success: function (feed) {
+        mapper.homeFeed(feed, {
+          success: show,
+          error: function (error) {
+            console.log("home feed", error);
+            home.legacyFeed(show);
           },
         });
+      },
+      error: function (error) {
+        console.log("home feed", error);
+        home.legacyFeed(show);
+      },
+    });
+  },
+
+  // The old home feed (/content/v2/discover/.../home_feed): rows Crunchyroll
+  // no longer updates, kept only for when the web's feed fails.
+  legacyFeed: function (show) {
+    service.home({
+      success: function (response) {
+        mapper.home(response, { success: show });
       },
       error: function (error) {
         loading.end();
