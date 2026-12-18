@@ -45,7 +45,9 @@
 }
 
 /* The list: the focused item stays at the same height and the track moves;
-   the list fades out at the top and at the bottom. */
+   the list fades out at the top and at the bottom. A mask, not a black
+   layer: the items fade into whatever is behind (the image too), so there
+   is no edge where the list ends. */
 #browse-screen .list {
   position: absolute;
   top: 0;
@@ -53,27 +55,20 @@
   left: 4vw; /* no side menu here */
   width: 60vw;
   overflow: hidden;
-}
-
-#browse-screen .list::before,
-#browse-screen .list::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 22vh;
-  z-index: 1;
-  pointer-events: none;
-}
-
-#browse-screen .list::before {
-  top: 0;
-  background: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0) 100%);
-}
-
-#browse-screen .list::after {
-  bottom: 0;
-  background: linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    #000 22%,
+    #000 78%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    #000 22%,
+    #000 78%,
+    rgba(0, 0, 0, 0) 100%
+  );
 }
 
 #browse-screen .track {
