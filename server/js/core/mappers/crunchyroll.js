@@ -90,6 +90,11 @@ window.mapper = {
       serie: item.panel.episode_metadata.series_title,
       episode: item.panel.title,
       season_number: item.panel.episode_metadata.season_number || 0,
+      season_id: item.panel.episode_metadata.season_id,
+      audio: item.panel.episode_metadata.audio_locale,
+      versions: (item.panel.episode_metadata.versions || []).map(function (version) {
+        return { id: version.guid, audio: version.audio_locale };
+      }),
       episode_number: item.panel.episode_metadata.episode_number || 0,
       description: item.panel.description,
       background: mapper.preventImageErrorTest(function () {
@@ -104,17 +109,57 @@ window.mapper = {
     };
   },
 
+  // One per season. Its episodes come from the original audio version (all
+  // the seasons have it, a dub may not), else from the one in the preferred
+  // audio that Crunchyroll picked. versions: the season in every audio.
   seasons: function (response) {
-    return response.items.map((season) => ({
-      id: season.id,
-      title: season.title,
-      number: season.season_number,
-    }));
+    return ((response && (response.data || response.items)) || []).map(function (season) {
+      var versions = season.versions || [];
+      var original = versions.filter(function (version) {
+        return version.original && version.guid;
+      })[0];
+      return {
+        id: original ? original.guid : season.id,
+        title: season.title,
+        number: season.season_number,
+        episodes: season.number_of_episodes || 0,
+        versions: [{ id: season.id, audio: season.audio_locale }].concat(
+          versions.map(function (version) {
+            return { id: version.guid, audio: version.audio_locale };
+          })
+        ),
+      };
+    });
   },
 
-  episodes: function (response, callback) {
-    var episodes = response.items.map((episode) => ({
-      id: episode.id,
+  // Episodes of a season. With an audio, each one points to its version in
+  // that audio when it has one (to play it, and for its progress); else it
+  // stays in the version listed.
+  episodes: function (response, callback, audio) {
+    // Some seasons list an episode twice (two "original" cuts with the same
+    // versions): keep one.
+    var seen = {};
+    var items = (response.items || []).filter(function (episode) {
+      var key = (episode.versions || [])
+        .map(function (version) {
+          return version.guid;
+        })
+        .sort()
+        .join(",") || episode.id;
+      if (seen[key]) {
+        return false;
+      }
+      seen[key] = true;
+      return true;
+    });
+    var episodes = items.map((episode) => ({
+      id: mapper.episodeVersion(episode, audio),
+      // Every version of it: the progress is kept per audio.
+      versionIds: [episode.id].concat(
+        (episode.versions || []).map(function (version) {
+          return version.guid;
+        })
+      ),
       title: episode.title,
       episode: episode.title,
       serie: episode.series_title,
@@ -136,33 +181,65 @@ window.mapper = {
       premium: episode.is_premium_only,
     }));
 
+    // The progress of an episode is the furthest of all its audios: watched
+    // in one of them is watched (one request for the whole season).
     mapper.playheads(episodes, function (playheads) {
       episodes = episodes.map((e) => {
-        var element = playheads.get(e.id);
-        e.playhead = element
-          ? element.fully_watched
+        var best = null;
+        e.versionIds.forEach(function (id) {
+          var element = playheads.get(id);
+          if (
+            element &&
+            (!best ||
+              (element.fully_watched && !best.fully_watched) ||
+              (element.fully_watched === best.fully_watched && element.playhead > best.playhead))
+          ) {
+            best = element;
+          }
+        });
+        e.playhead = best
+          ? best.fully_watched
             ? e.duration
-            : Math.round(element.playhead / 60)
+            : Math.round(best.playhead / 60)
           : 0;
+        e.watched = !!(best && best.fully_watched);
         return e;
       });
       callback && callback(episodes);
     });
   },
 
+  episodeVersion: function (episode, audio) {
+    var version = (episode.versions || []).filter(function (version) {
+      return audio && version.audio_locale === audio && version.guid;
+    })[0];
+    return version ? version.guid : episode.id;
+  },
+
+  // Progress of the episodes (all their versions when known). Without it
+  // the episodes still show, as not started.
   playheads: function (episodes, callback) {
+    var ids = [];
+    episodes.forEach(function (e) {
+      (e.versionIds || [e.id]).forEach(function (id) {
+        if (id && ids.indexOf(id) < 0) {
+          ids.push(id);
+        }
+      });
+    });
     service.playheads({
       data: {
-        ids: episodes.map((e) => e.id).join(),
+        ids: ids.join(),
       },
       success: function (response) {
         var playheads = new Map(
-          response.data.map((obj) => [obj.content_id, obj])
+          ((response && response.data) || []).map((obj) => [obj.content_id, obj])
         );
         callback && callback(playheads);
       },
       error: function (error) {
         console.log(error);
+        callback && callback(new Map());
       },
     });
   },

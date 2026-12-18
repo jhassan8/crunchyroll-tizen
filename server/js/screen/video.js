@@ -1,6 +1,8 @@
 window.video = {
   id: "video-screen",
   previous: null,
+  seriesId: null, // series being played: its audio is remembered
+  onClose: null, // called once the player closes (the screen updates)
   episode: null,
   token: null,
   speed: {
@@ -99,6 +101,9 @@ window.video = {
   init: function (item) {
     var video_element = document.createElement("div");
     video_element.id = video.id;
+    // Episodes always play from a series' details.
+    var series = home_details.data.this;
+    video.seriesId = (series && series.id) || null;
 
     video.play(item);
 
@@ -165,6 +170,15 @@ window.video = {
   },
 
   destroy: function () {
+    // Where it was left: saved now (the periodic save may be 30 s behind),
+    // and the screen behind updates once it is.
+    var episode = video.episode;
+    var played = 0;
+    try {
+      played = Math.floor(player.getPlayed() || 0);
+    } catch (error) {}
+    var close = video.onClose;
+    video.onClose = null;
     video.hideOSD();
     player.stop();
     clearTimeout(video.timers.osd.object);
@@ -183,6 +197,19 @@ window.video = {
     video.speed.active = 1;
     video.subtitleRequest++;
     subtitleRenderer.stop();
+
+    var done = function () {
+      close && close();
+    };
+    if (episode && played > 0) {
+      service.setHistory({
+        data: { content_id: episode, playhead: played },
+        success: done,
+        error: done,
+      });
+    } else {
+      done();
+    }
   },
 
   keyDown: function (event) {
@@ -393,6 +420,10 @@ window.video = {
         video.next.shown = false;
         try {
           video.audio = data.audioLocale;
+          // Chosen for an episode or changed here: the series keeps it.
+          if (video.audio) {
+            session.seriesAudio(video.seriesId, video.audio);
+          }
           video.audios = [{ name: video.audio, id: item.id }];
           if (data.versions) {
             // One entry per language: some episodes list two versions with

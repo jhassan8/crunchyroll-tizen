@@ -209,14 +209,38 @@ window.service = {
     });
   },
 
+  // The seasons of a series, one per season: the dubs are versions of it,
+  // and Crunchyroll picks the one in the preferred audio (as the official
+  // apps). Each season lists its versions.
   seasons: function (request) {
-    return session.cookies({
+    return session.refresh({
       success: function (storage) {
         var headers = new Headers();
-        headers.append("Content-Type", "application/x-www-form-urlencoded");
-
+        headers.append("Authorization", `Bearer ${storage.access_token}`);
         fetch(
-          `${service.api.url}/cms/v2${storage.cookies.bucket}/seasons?series_id=${request.data.id}&preferred_audio_language=${storage.account.audio}&locale=${storage.language}&Signature=${storage.cookies.signature}&Policy=${storage.cookies.policy}&Key-Pair-Id=${storage.cookies.key_pair_id}`,
+          `${service.api.url}/content/v2/cms/series/${request.data.id}/seasons?preferred_audio_language=${storage.account.audio}&locale=${storage.language}`,
+          {
+            headers: headers,
+          }
+        )
+          .then((response) => response.json())
+          .then((json) => request.success(json))
+          .catch((error) => request.error(error));
+      },
+      error: function (error) {
+        request.error(error);
+      },
+    });
+  },
+
+  // Series and movies similar to one (the details' related row).
+  related: function (request) {
+    return session.refresh({
+      success: function (storage) {
+        var headers = new Headers();
+        headers.append("Authorization", `Bearer ${storage.access_token}`);
+        fetch(
+          `${service.api.url}/content/v2/discover/similar_to/${request.data.id}?n=20&preferred_audio_language=${storage.account.audio}&locale=${storage.language}`,
           {
             headers: headers,
           }

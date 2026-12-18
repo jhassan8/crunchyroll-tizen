@@ -283,6 +283,31 @@ window.session = {
     return !(expire_date && expire_date >= new Date().getTime());
   },
 
+  // The audio a series was last played in (chosen for an episode or changed
+  // in the player), so its episodes keep it. With an audio it is saved; the
+  // last 100 series are kept.
+  seriesAudio: function (seriesId, audio) {
+    var list = session.storage.seriesAudio || [];
+    if (!seriesId) {
+      return null;
+    }
+    if (audio === undefined) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i][0] === seriesId) {
+          return list[i][1];
+        }
+      }
+      return null;
+    }
+    list = list.filter(function (entry) {
+      return entry[0] !== seriesId;
+    });
+    list.unshift([seriesId, audio]);
+    session.storage.seriesAudio = list.slice(0, 100);
+    session.update();
+    return audio;
+  },
+
   update: function () {
     localStorage.setItem("session", JSON.stringify(session.storage));
     return session.storage;
