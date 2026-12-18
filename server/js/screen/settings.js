@@ -319,7 +319,7 @@ window.settings = {
           session.storage.version || ""
         )}</div>
         <div class="about-row"><span>${Shelf.escape(t("source"))}</span>github.com/jhassan8/crunchyroll-tizen</div>
-        <div class="about-row"><span>${Shelf.escape(t("contact"))}</span>jhassan8@outlook.com</div>
+        <div class="about-row"><span>${Shelf.escape(t("contact"))}</span>github.com/jhassan8/crunchyroll-tizen/issues</div>
       </div>`;
   },
 
