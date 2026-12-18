@@ -58,6 +58,10 @@ window.home = {
 
   destroy: function () {
     if (home.shelf) {
+      // The home itself (not a category): kept where it is for coming back.
+      if (!home.fromCategory.state) {
+        screenCache.saveState("home", home.shelf.state());
+      }
       home.shelf.destroy();
       home.shelf = null;
     }
@@ -74,6 +78,18 @@ window.home = {
   // The banner while no row has the focus, the focused card otherwise.
   item: function () {
     return (home.shelf && home.shelf.item()) || home.data.main.banner;
+  },
+
+  // Back where it was: on a row (its card in the header) or on the banner.
+  restore: function (state) {
+    if (!state || !home.shelf) {
+      return;
+    }
+    home.shelf.restore(state);
+    if (home.shelf.index >= 0) {
+      home.details().classList.remove("full");
+      Shelf.showItem(home.details(), home.item());
+    }
   },
 
   // Back on the banner: full height and the banner in the header.
@@ -254,15 +270,25 @@ window.home = {
     );
   },
 
+  // The home from the menu: at once and where it was when its data is
+  // still fresh (screenCache), else asked again.
   restart: function () {
     home.fromCategory.state = false;
     home.fromCategory.index = NaN;
+    var cached = screenCache.get("home");
+    if (cached) {
+      home.data.main = cached;
+      home.init();
+      home.restore(screenCache.state("home"));
+      return;
+    }
     loading.start();
     home.data.main = null;
     service.home({
       success: function (response) {
         mapper.home(response, {
           success: function () {
+            screenCache.set("home", home.data.main);
             home.init();
             loading.end();
           },

@@ -208,6 +208,39 @@ Shelf.prototype.move = function (keyCode) {
   return "";
 };
 
+// Where the shelf is: the focused row and the card of each row.
+Shelf.prototype.state = function () {
+  return {
+    index: this.index,
+    cols: this.rows.map(function (row) {
+      return row.col;
+    }),
+  };
+};
+
+// Back where it was (state()): each row on its card, then the focused row.
+Shelf.prototype.restore = function (state) {
+  var self = this;
+  if (!state) {
+    return;
+  }
+  (state.cols || []).forEach(function (col, i) {
+    var row = self.rows[i];
+    if (!row || !(col > 0) || col >= row.cards.length) {
+      return;
+    }
+    row.cards[row.col].classList.remove("current");
+    row.col = col;
+    row.cards[col].classList.add("current");
+    var left = row.cards[col].getBoundingClientRect().left - row.cards[0].getBoundingClientRect().left;
+    row.track.style.transform = "translateX(" + -left + "px)";
+  });
+  if (state.index >= 0 && state.index < this.rows.length) {
+    this.focus(state.index);
+  }
+  this.syncImages();
+};
+
 // Adds items at the end of a row (lazy loading of long lists).
 Shelf.prototype.add = function (row, items) {
   if (!items.length) {

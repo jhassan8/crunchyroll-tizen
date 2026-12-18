@@ -16,6 +16,13 @@ window.historyScreen = {
     element.id = historyScreen.id;
     element.className = "shelf-screen grid-screen";
     document.body.appendChild(element);
+    // Fresh data (screenCache): at once and where it was.
+    var cached = screenCache.get("history");
+    if (cached) {
+      historyScreen.data = cached;
+      historyScreen.render(screenCache.state("history"));
+      return;
+    }
     loading.start();
     service.history({
       success: function (response) {
@@ -23,6 +30,7 @@ window.historyScreen = {
           return; // left while loading
         }
         historyScreen.data = mapper.history(response);
+        screenCache.set("history", historyScreen.data);
         historyScreen.render();
         loading.end();
       },
@@ -38,6 +46,9 @@ window.historyScreen = {
   },
 
   destroy: function () {
+    if (historyScreen.grid) {
+      screenCache.saveState("history", { index: historyScreen.grid.index });
+    }
     historyScreen.clearGrid();
     historyScreen.data = [];
     historyScreen.focus = "grid";
@@ -54,7 +65,7 @@ window.historyScreen = {
     }
   },
 
-  render: function () {
+  render: function (state) {
     var element = document.getElementById(historyScreen.id);
     var empty = !historyScreen.data.length;
     historyScreen.clearGrid();
@@ -86,6 +97,9 @@ window.historyScreen = {
         fill: true,
         caption: historyScreen.caption,
       });
+      if (state && state.index > 0) {
+        historyScreen.grid.focus(state.index);
+      }
     }
   },
 
@@ -284,6 +298,9 @@ window.historyScreen = {
         }
         grid.remove();
         historyScreen.data = grid.items;
+        // The history changed, and so may have "continue watching".
+        screenCache.set("history", historyScreen.data);
+        screenCache.invalidate("home");
         if (!grid.items.length) {
           historyScreen.render();
         }
@@ -297,6 +314,8 @@ window.historyScreen = {
     service.deleteHistory({
       success: function () {
         loading.end();
+        screenCache.set("history", []);
+        screenCache.invalidate("home");
         if (document.getElementById(historyScreen.id)) {
           historyScreen.data = [];
           historyScreen.render();

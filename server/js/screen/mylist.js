@@ -14,18 +14,26 @@ window.mylist = {
     element.id = mylist.id;
     element.className = "shelf-screen";
     document.body.appendChild(element);
+    // Fresh data (screenCache): at once and where it was.
+    var cached = screenCache.get("mylist");
+    if (cached) {
+      mylist.data.lists = cached;
+      mylist.render(element, screenCache.state("mylist"));
+      return;
+    }
     loading.start();
     mylist.loadLists(function (lists) {
       if (!document.getElementById(mylist.id)) {
         return; // left while loading
       }
+      screenCache.set("mylist", lists);
       mylist.data.lists = lists;
       mylist.render(element);
       loading.end();
     });
   },
 
-  render: function (element) {
+  render: function (element, state) {
     var empty = !mylist.data.lists.length;
     element.innerHTML = `
     <div class="content">
@@ -54,11 +62,13 @@ window.mylist = {
       },
     });
     mylist.shelf.focus(0);
+    mylist.shelf.restore(state);
     Shelf.showItem(details, mylist.shelf.item());
   },
 
   destroy: function () {
     if (mylist.shelf) {
+      screenCache.saveState("mylist", mylist.shelf.state());
       mylist.shelf.destroy();
       mylist.shelf = null;
     }
@@ -151,13 +161,17 @@ window.mylist = {
     });
   },
 
+  // Every watchlist change goes through here: My List is asked again.
   toggleStatus: function (id, status, callback) {
     var action = status ? "addWatchlist" : "removeWatchlist";
     service[action]({
       data: {
         content_id: id,
       },
-      success: callback.success,
+      success: function (response) {
+        screenCache.invalidate("mylist");
+        callback.success(response);
+      },
       error: callback.error,
     });
   },

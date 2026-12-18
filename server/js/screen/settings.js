@@ -157,8 +157,7 @@ window.settings = {
     element.className = "shelf-screen";
     document.body.appendChild(element);
     settings.focus = "options";
-    settings.index = 0;
-    settings.render();
+    settings.render(); // on the option focused last time
   },
 
   destroy: function () {
@@ -344,6 +343,11 @@ window.settings = {
         return;
       }
       settings.focus = "options";
+      // Other content language or maturity: other lists everywhere.
+      var id = settings.ids()[settings.index];
+      if (id === "applicationlang" || id === "mature") {
+        screenCache.clear();
+      }
       if (language) {
         // Every text changes: this screen and the side menu.
         settings.render();

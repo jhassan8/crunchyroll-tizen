@@ -198,6 +198,9 @@ window.video = {
     video.subtitleRequest++;
     subtitleRenderer.stop();
 
+    // What was watched changes continue watching, the history and the
+    // watchlist's next episodes.
+    screenCache.invalidate("home", "history", "mylist");
     var done = function () {
       close && close();
     };

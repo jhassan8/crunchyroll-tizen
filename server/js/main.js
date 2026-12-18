@@ -58,6 +58,7 @@ window.main = {
         current.destroy();
       }
       session.clear();
+      screenCache.clear();
       login.init();
     },
 

@@ -31,6 +31,18 @@ window.browse = {
     document.body.appendChild(element);
     main.state = browse.id;
 
+    // From the menu: on the last category focused.
+    if (selected === undefined) {
+      var state = screenCache.state("browse");
+      selected = state ? state.index : 0;
+    }
+    var cached = screenCache.get("browse");
+    if (cached) {
+      browse.data.categories = cached;
+      browse.render(selected);
+      menu.destroy();
+      return;
+    }
     loading.start();
     service.categories({
       success: function (response) {
@@ -39,6 +51,9 @@ window.browse = {
           return; // left while loading
         }
         browse.data.categories = (response && response.items) || [];
+        if (browse.data.categories.length) {
+          screenCache.set("browse", browse.data.categories);
+        }
         browse.render(selected || 0);
         menu.destroy();
       },
@@ -57,6 +72,7 @@ window.browse = {
   // Leaving Browse from the menu also closes a category open from it.
   destroy: function () {
     clearTimeout(browse.backgroundTimer);
+    screenCache.saveState("browse", { index: browse.index });
     if (home.fromCategory.state) {
       home.destroy();
       home.fromCategory.state = false;

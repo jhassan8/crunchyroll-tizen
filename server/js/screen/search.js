@@ -63,15 +63,60 @@ window.search = {
     search.dub = false;
     search.focus = "bar";
     search.barIndex = 0;
+    search.more = false;
+    // Back to the search as it was (screenCache): its results, text,
+    // filters and position.
+    var saved = screenCache.get("search");
+    if (saved) {
+      search.restore(saved);
+      return;
+    }
     search.showField();
     search.showFilters();
     search.selectBar(0);
     search.loadPopular();
   },
 
+  restore: function (saved) {
+    search.items = saved.items;
+    search.mode = saved.mode;
+    search.query = saved.query;
+    search.type = saved.type;
+    search.dub = saved.dub;
+    search.more = saved.more;
+    search.barIndex = saved.barIndex;
+    search.focus = saved.focus;
+    search.input().value = saved.value;
+    search.showField();
+    search.showFilters();
+    search.render();
+    if (search.grid && saved.index > 0) {
+      search.grid.focus(saved.index);
+    }
+    if (search.focus === "grid" && search.grid) {
+      search.focusGrid();
+    } else {
+      search.focusBar();
+    }
+  },
+
   destroy: function () {
     clearTimeout(search.typingTimer);
     search.request++;
+    if (search.items.length) {
+      screenCache.update("search", {
+        items: search.items,
+        mode: search.mode,
+        query: search.query,
+        type: search.type,
+        dub: search.dub,
+        more: search.more,
+        barIndex: search.barIndex,
+        focus: search.focus,
+        value: search.input() ? search.input().value : "",
+        index: search.grid ? search.grid.index : 0,
+      });
+    }
     search.clearGrid();
     var element = document.getElementById(search.id);
     if (element) {
@@ -200,6 +245,8 @@ window.search = {
     search.mode = mode;
     search.query = query;
     search.items = items;
+    // New data: its age starts now (screenCache).
+    screenCache.set("search", null);
     search.render();
     search.goToResults();
   },

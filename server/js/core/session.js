@@ -225,6 +225,7 @@ window.session = {
     return service.switchProfile(
       {
         success: (json) => {
+          screenCache.clear(); // another profile, other lists and history
           session.storage.expires_in = new Date().setSeconds(
             new Date().getSeconds() + json.expires_in
           );
