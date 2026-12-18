@@ -2,9 +2,21 @@
 
 Unofficial Crunchyroll client for Samsung Smart TVs (Tizen). It also runs on LG TVs (webOS) and on Linux (Electron).
 
+**[Installation guide](.github/GUIDES/INSTALL.md)** · **[Download the latest release](https://github.com/jhassan8/crunchyroll-tizen/releases/latest)**
+
 > This project is not affiliated with Crunchyroll. Crunchyroll now has an official app in the Samsung store. This one is an independent, open source alternative. A Crunchyroll account is required, and premium content needs a premium account.
 
 ![layouts.gif](https://raw.githubusercontent.com/jhassan8/crunchyroll-tizen/master/layouts.gif)
+
+## Installation
+
+1. Download `crunchyroll_<version>.zip` from the [latest release](https://github.com/jhassan8/crunchyroll-tizen/releases/latest)
+2. Follow the [installation guide](.github/GUIDES/INSTALL.md). There are three ways to install:
+    - **Installer** (recommended): run it, type the TV's IP address and it's done. No Tizen Studio needed
+    - **[Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung)**: an app for Windows, macOS, Linux and Android
+    - **Samsung's Tizen SDK** for VS Code
+
+The online version updates itself, so you only install it once. For LG TVs and Linux, see [LG webOS](#lg-webos) and [Linux App](#linux-app-experimental).
 
 ## Features
 
@@ -18,29 +30,11 @@ Unofficial Crunchyroll client for Samsung Smart TVs (Tizen). It also runs on LG 
 - Settings for languages, subtitle size and background, video quality and playback
 - Online version: the app updates itself, no need to reinstall
 
-## [Installation with Installer (Recommended)](https://github.com/jhassan8/crunchyroll-tizen/blob/master/.github/GUIDES/INSTALL.md)
+## Development (build from source)
 
-## Installation with IDE
+For changing the app and testing it on a TV. To just install it, use the [installation guide](.github/GUIDES/INSTALL.md).
 
-1. Install [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download)
-2. In Package Manager install "Extension SDK" -> "TV extension <version>"
-3. Clone repository ```git clone https://github.com/jhassan8/crunchyroll-tizen```
-4. Open project ("File" -> "Open Project From File System" -> "Directory") and select project folder
-5. On the TV, enable [developer mode](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html)
-    - Open Samsung Apps
-    - Press buttons 1, 2, 3, 4, 5
-    - Enable developer Mode
-    - Enter the IP address of the PC with Tizen Studio
-6. Open "Device manager" -> ("Remote Device" -> "Scan") and select your device
-7. Right click on the project ("Run as" -> "Tizen Web Application"). If the option does not appear:
-    - Right click on the project
-    - Configure
-    - Convert To Tizen Project
-8. The app opens on the TV and will be installed.
-
-## Installation with NPM
-
-Required: npm, and the TV connected in Tizen Studio's Device Manager (developer mode on).
+Required: npm and [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download) (its CLI packages and signs the app), with the TV connected in Device Manager (developer mode on).
 
 Versions: online (updates itself from the CDN) and offline (no updates).
 
