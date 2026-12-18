@@ -136,6 +136,9 @@ window.main = {
           case confirmDialog.id:
             confirmDialog.keyDown(event);
             break;
+          case simulcast.id:
+            simulcast.keyDown(event);
+            break;
           case login.id:
             login.keyDown(event);
             break;

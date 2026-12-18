@@ -5,6 +5,8 @@
  * shows its description. Enter opens the category as a home of its own (one
  * row per subcategory); back there returns here, on the same category.
  * Browse is a screen of its own: no side menu, back returns to the home.
+ * The first entry is the simulcast of the season (simulcast.js); the
+ * categories follow it.
  */
 window.browse = {
   id: "browse-screen",
@@ -90,7 +92,16 @@ window.browse = {
   render: function (selected) {
     var categories = browse.data.categories;
     browse.element(".message").textContent = categories.length ? "" : translate.go("browse.error");
-    browse.element(".track").innerHTML = categories
+    browse.element(".track").innerHTML =
+      `
+          <div class="item simulcast">
+            <i class="icon fa-solid fa-calendar-days"></i>
+            <div class="text">
+              <div class="name">${Shelf.escape(translate.go("browse.simulcast"))}</div>
+              <div class="description"></div>
+            </div>
+          </div>` +
+      categories
       .map(function (category) {
         return `
           <div class="item">
@@ -104,11 +115,28 @@ window.browse = {
           </div>`;
       })
       .join("");
-    if (categories.length) {
-      browse.index = -1;
-      browse.focus(Math.min(selected, categories.length - 1), true);
-    }
+    browse.index = -1;
+    browse.focus(Math.min(selected, categories.length), true);
+    // The season and its most popular title, for the simulcast entry.
+    simulcast.prepare(function () {
+      var tag = simulcast.current();
+      if (!tag || !document.getElementById(browse.id)) {
+        return;
+      }
+      browse.element(".item.simulcast .description").textContent = translate.go(
+        "browse.simulcast_description",
+        { season: tag.title }
+      );
+      simulcast.load(tag.id, function (items) {
+        browse.simulcastImage = items[0] ? mapper.image(items[0].background, 1200) : "";
+        if (browse.index === 0 && document.getElementById(browse.id)) {
+          browse.element(".background img").setAttribute("src", browse.simulcastImage);
+        }
+      });
+    });
   },
+
+  simulcastImage: "",
 
   // The source of the smallest image at least this wide (or the largest).
   image: function (images, width) {
@@ -143,10 +171,13 @@ window.browse = {
 
     clearTimeout(browse.backgroundTimer);
     var show = function () {
-      var category = browse.data.categories[browse.index];
+      var category = browse.data.categories[browse.index - 1];
       browse
         .element(".background img")
-        .setAttribute("src", browse.image(category.images.background, 1200));
+        .setAttribute(
+          "src",
+          category ? browse.image(category.images.background, 1200) : browse.simulcastImage
+        );
     };
     if (now) {
       show();
@@ -173,16 +204,22 @@ window.browse = {
         break;
       case tvKey.KEY_ENTER:
       case tvKey.KEY_PANEL_ENTER:
-        if (browse.data.categories.length) {
+        if (browse.index === 0) {
+          // The simulcast: Browse closes (without leaving), back returns.
+          clearTimeout(browse.backgroundTimer);
+          document.body.removeChild(document.getElementById(browse.id));
+          simulcast.open();
+        } else {
           browse.open(browse.index);
         }
         break;
     }
   },
 
-  // Opens a category as a home with a row per subcategory.
+  // Opens a category (its entry: index, after the simulcast one) as a home
+  // with a row per subcategory.
   open: function (index) {
-    var category = browse.data.categories[index];
+    var category = browse.data.categories[index - 1];
     loading.start();
     home.data.main = null;
     mapper.listByCategories(category.tenant_category, category.sub_categories, {

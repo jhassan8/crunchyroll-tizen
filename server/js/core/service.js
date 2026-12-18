@@ -233,6 +233,49 @@ window.service = {
     });
   },
 
+  // The simulcast seasons, newest first ({ id: "fall-2026", localization }).
+  seasonalTags: function (request) {
+    return session.refresh({
+      success: function (storage) {
+        var headers = new Headers();
+        headers.append("Authorization", `Bearer ${storage.access_token}`);
+        fetch(`${service.api.url}/content/v2/discover/seasonal_tags?locale=${storage.language}`, {
+          headers: headers,
+        })
+          .then((response) => response.json())
+          .then((json) => request.success(json))
+          .catch((error) => request.error(error));
+      },
+      error: function (error) {
+        request.error(error);
+      },
+    });
+  },
+
+  // The titles of a simulcast season (data.tag), most popular first.
+  season: function (request) {
+    return session.refresh({
+      success: function (storage) {
+        var headers = new Headers();
+        headers.append("Authorization", `Bearer ${storage.access_token}`);
+        fetch(
+          `${service.api.url}/content/v2/discover/browse?seasonal_tag=${encodeURIComponent(
+            request.data.tag
+          )}&n=100&sort_by=popularity&preferred_audio_language=${storage.account.audio}&locale=${storage.language}`,
+          {
+            headers: headers,
+          }
+        )
+          .then((response) => response.json())
+          .then((json) => request.success(json))
+          .catch((error) => request.error(error));
+      },
+      error: function (error) {
+        request.error(error);
+      },
+    });
+  },
+
   // Series and movies similar to one (the details' related row).
   related: function (request) {
     return session.refresh({

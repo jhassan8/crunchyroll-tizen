@@ -404,6 +404,9 @@ window.languages = {
     browse: {
       error: "The categories could not be loaded. Try again.",
       empty: "This category has nothing to show yet",
+      simulcast: "Simulcast",
+      simulcast_description: "New this season: {season}",
+      simulcast_empty: "No titles in this season yet",
     },
     video: {
       skip: "SKIP INTRO",
@@ -626,6 +629,9 @@ window.languages = {
     browse: {
       error: "No se pudieron cargar las categorías. Probá de nuevo.",
       empty: "Esta categoría todavía no tiene nada para mostrar",
+      simulcast: "Simulcast",
+      simulcast_description: "Los estrenos de {season}",
+      simulcast_empty: "Todavía no hay títulos en esta temporada",
     },
     video: {
       skip: "OMITIR INTRO",

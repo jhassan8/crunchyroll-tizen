@@ -1,0 +1,51 @@
+/* Simulcast: the bar with the title and the season switch, then the grid of
+   posters (shelf.css). */
+
+#simulcast-screen .content .simulcast-grid {
+  flex: 1;
+  min-height: 0;
+}
+
+/* "‹ FALL 2026 ›": left and right change the season while it has the focus;
+   an arrow hides when there is no season on that side. */
+#simulcast-screen .season-switch {
+  display: flex;
+  align-items: center;
+  padding: 0.8vh 1.4vh;
+  border: 0.25vh solid transparent;
+  color: #fff;
+  font-size: 2.4vh;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+#simulcast-screen .season-switch i {
+  margin: 0 1.4vh;
+  font-size: 1.8vh;
+  opacity: 0.7;
+}
+
+#simulcast-screen .season-switch.selected {
+  border-color: #f47521;
+  opacity: 1;
+}
+
+#simulcast-screen .season-switch.selected i {
+  color: #f47521;
+  opacity: 1;
+}
+
+#simulcast-screen .season-switch.first i:first-child,
+#simulcast-screen .season-switch.last i:last-child {
+  visibility: hidden;
+}
+
+#simulcast-screen .content .message {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 2.4vh;
+}
