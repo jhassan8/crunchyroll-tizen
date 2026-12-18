@@ -398,6 +398,10 @@ window.languages = {
       serie: "Series",
       movie: "Movie",
     },
+    browse: {
+      error: "The categories could not be loaded. Try again.",
+      empty: "This category has nothing to show yet",
+    },
     video: {
       skip: "SKIP INTRO",
       languages: {
@@ -580,6 +584,10 @@ window.languages = {
       none_filtered: "No hay resultados con estos filtros",
       serie: "Serie",
       movie: "Película",
+    },
+    browse: {
+      error: "No se pudieron cargar las categorías. Probá de nuevo.",
+      empty: "Esta categoría todavía no tiene nada para mostrar",
     },
     video: {
       skip: "OMITIR INTRO",

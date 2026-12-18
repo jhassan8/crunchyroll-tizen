@@ -360,7 +360,7 @@ body {
   left: 0;
   top: 0;
   width: 125px;
-  z-index: 1;
+  z-index: 4; /* above the rows and their fades */
   opacity: 0.5;
 }
 
@@ -410,6 +410,11 @@ body {
   width: 100vh;
   transform-origin: 50px 50px;
   margin-left: 10px;
+  /* Centered on the arrow: the rotation moves the box 30px down, and the
+     letter spacing after the last letter is balanced by the same before the
+     first one. */
+  top: -30px;
+  text-indent: 30px;
 }
 
 /* Placeholder pulse of the episode list (slick-loading). */

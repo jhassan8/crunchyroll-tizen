@@ -14,7 +14,7 @@ window.historyScreen = {
   init: function () {
     var element = document.createElement("div");
     element.id = historyScreen.id;
-    element.className = "shelf-screen";
+    element.className = "shelf-screen grid-screen";
     document.body.appendChild(element);
     loading.start();
     service.history({

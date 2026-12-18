@@ -24,7 +24,7 @@ window.home = {
     <div class="content">
       ${
         home.fromCategory.state
-          ? `<div class="browse-back"><span></span><p>${home.fromCategory.title}</p></div>`
+          ? `<div class="browse-back"><span></span><p>${Shelf.escape(home.fromCategory.title)}</p></div>`
           : ""
       }
       ${Shelf.headerHtml(`
@@ -89,8 +89,10 @@ window.home = {
     if (!home.fromCategory.state) {
       menu.open();
     } else {
+      var index = home.fromCategory.index;
       home.destroy();
-      browse.init(home.fromCategory.index);
+      home.fromCategory.state = false;
+      browse.init(index);
     }
   },
 

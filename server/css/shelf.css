@@ -11,9 +11,11 @@
   overflow: hidden;
 }
 
-/* Home: a small logo in the bottom right corner, over one soft shade that grows from the corner and fades out in
-   every direction. No box: no edges, border or rounded corner to show. */
-.shelf-screen .logo-fixed {
+/* A small logo in the bottom right corner (these screens and Browse), over
+   one soft shade that grows from the corner and fades out in every
+   direction. No box: no edges, border or rounded corner to show. */
+.shelf-screen .logo-fixed,
+#browse-screen .logo-fixed {
   width: 41vh; /* border-box: the logo is 16vh wide */
   height: auto;
   padding: 12vh 3.7vh 2.6vh 21.3vh;
@@ -30,7 +32,8 @@
   pointer-events: none;
 }
 
-.shelf-screen .logo-fixed img {
+.shelf-screen .logo-fixed img,
+#browse-screen .logo-fixed img {
   display: block;
 }
 
@@ -485,4 +488,32 @@
   color: rgba(255, 255, 255, 0.7);
   font-size: 1.8vh;
   margin-top: 0.4vh;
+}
+
+/* ---------- screens of a bar and a grid (history) ---------- */
+
+/* The bar on top: the screen title over the first column. The grid below
+   takes the rest of the screen, down to its bottom edge. */
+.shelf-screen.grid-screen .content {
+  display: flex;
+  flex-direction: column;
+}
+
+.shelf-screen.grid-screen .content .grid,
+.shelf-screen.grid-screen .content .grid-viewport {
+  height: 100%;
+}
+
+.shelf-screen .content .topbar {
+  display: flex;
+  align-items: center;
+  padding: 6vh calc(3vw + 0.75vh) 2.4vh calc(8vw + 0.75vh);
+}
+
+.shelf-screen .content .topbar .page-title {
+  color: #fff;
+  font-size: 3.4vh;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-right: 3vh;
 }

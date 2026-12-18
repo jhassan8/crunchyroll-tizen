@@ -239,7 +239,13 @@ window.mapper = {
     }
   },
 
+  // The home of a category: one row per subcategory. Calls callback.error
+  // when there is nothing to show (no subcategories, or all of them empty).
   listByCategories: function (id, subcategories, callback) {
+    if (!subcategories || !subcategories.length) {
+      callback.error && callback.error();
+      return;
+    }
     home.data.main = {
       category: subcategories[0].parent_category,
       banner: {
@@ -264,9 +270,11 @@ window.mapper = {
         home.data.main.lists = home.data.main.lists.filter(
           (e) => e.items.length > 0
         );
-        home.data.main.banner = home.data.main.lists.length
-          ? home.data.main.lists[0].items[0]
-          : home.data.main.banner;
+        if (!home.data.main.lists.length) {
+          callback.error && callback.error();
+          return;
+        }
+        home.data.main.banner = home.data.main.lists[0].items[0];
         callback.success();
       }
     };

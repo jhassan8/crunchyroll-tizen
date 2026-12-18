@@ -2,20 +2,9 @@
    (shelf.css) with the series and episode under each card. */
 
 /* The title over the first column, the button over the right edge of the
-   grid. */
+   grid (the bar comes from shelf.css). */
 #history-screen .content .topbar {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding: 6vh calc(3vw + 0.75vh) 2.4vh calc(8vw + 0.75vh);
-}
-
-#history-screen .content .topbar .page-title {
-  color: #fff;
-  font-size: 3.4vh;
-  font-weight: bold;
-  text-transform: uppercase;
-  margin-right: 3vh;
 }
 
 /* Same look as the header buttons (shelf.css). */
@@ -43,20 +32,9 @@
   display: none;
 }
 
-/* The grid takes the rest of the screen, down to its bottom edge. */
-#history-screen .content {
-  display: flex;
-  flex-direction: column;
-}
-
 #history-screen .content .history-grid {
   flex: 1;
   min-height: 0;
-}
-
-#history-screen .content .grid,
-#history-screen .content .grid-viewport {
-  height: 100%;
 }
 
 /* The caption says how much is left: no badge on the card. */
