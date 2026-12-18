@@ -427,6 +427,12 @@ window.languages = {
         aspect: "Screen",
       },
       up_next: "Up next",
+      skips: {
+        recap: "Skip recap",
+        intro: "Skip intro",
+        credits: "Skip credits",
+        preview: "Skip preview",
+      },
     },
     settings: {
       menu: {
@@ -441,7 +447,7 @@ window.languages = {
         subtitle_size: "Subtitle size",
         subtitle_background: "Subtitle background",
         autoplay: "Play the next episode",
-        skip_intro: "Skip the intro automatically",
+        skip_intro: "Skip intro and recap automatically",
       },
       subtitles: {
         render_hard: "Built into the video when available",
@@ -643,6 +649,12 @@ window.languages = {
         aspect: "Pantalla",
       },
       up_next: "A continuación",
+      skips: {
+        recap: "Omitir resumen",
+        intro: "Omitir intro",
+        credits: "Omitir créditos",
+        preview: "Omitir avance",
+      },
     },
     settings: {
       menu: {
@@ -657,7 +669,7 @@ window.languages = {
         subtitle_size: "Tamaño de subtítulos",
         subtitle_background: "Fondo de subtítulos",
         autoplay: "Reproducir el siguiente episodio",
-        skip_intro: "Omitir la intro automáticamente",
+        skip_intro: "Omitir intro y resumen automáticamente",
       },
       subtitles: {
         render_hard: "Integrados en el video si están disponibles",

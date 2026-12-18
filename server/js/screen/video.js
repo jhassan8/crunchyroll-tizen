@@ -56,7 +56,9 @@ window.video = {
   streamUrl: null,
   audios: [],
   audio: null,
-  intro: null,
+  segments: [], // parts that can be skipped: { kind, start, end }
+  skip: null, // the one whose button shows
+  skipping: null, // the one just skipped (its old times may still come)
   credits: null,
   streams: [],
   timers: {
@@ -191,8 +193,7 @@ window.video = {
       </div>
 
       <div id="skip-intro">
-        <i class="fa-solid fa-forward"></i>
-        ${translate.go("video.skip")}
+        <i class="fa-solid fa-forward"></i><span></span>
       </div>
       <div id="video-error"></div>
 
@@ -331,9 +332,9 @@ window.video = {
         }
         // Otherwise: skip the intro or go to the next episode when offered,
         // else play / pause.
-        if (video.intro && video.intro.state) {
+        if (video.skip) {
           osd = false;
-          video.skipIntro();
+          video.skipSegment();
         } else if (video.next.status) {
           clearInterval(video.timers.next);
           video.playNext();
@@ -576,21 +577,26 @@ window.video = {
     }
   },
 
+  // The parts of the episode that can be skipped (recap, intro, credits,
+  // preview) from its skip events; credits also time the next episode card.
   setSkipIntro: function (id) {
+    video.segments = [];
+    video.skip = null;
+    video.skipping = null;
+    $("#skip-intro").hide();
     service.intro({
       data: {
         id,
       },
       success: function (data) {
-        if (data.intro && data.intro.end) {
-          video.intro = {
-            start: data.intro.start,
-            end: data.intro.end,
-            state: false,
-          };
-        } else {
-          video.intro = null;
-        }
+        data = data || {};
+        video.segments = ["recap", "intro", "credits", "preview"]
+          .filter(function (kind) {
+            return data[kind] && +data[kind].end > +data[kind].start;
+          })
+          .map(function (kind) {
+            return { kind: kind, start: +data[kind].start, end: +data[kind].end };
+          });
 
         if (data.credits && data.credits.end) {
           video.credits = {
@@ -598,7 +604,9 @@ window.video = {
             end: data.credits.end,
             state: false,
           };
-          document.getElementById("next-episode-count").innerText = video.credits.end - video.credits.start;
+          document.getElementById("next-episode-count").innerText = Math.round(
+            video.credits.end - video.credits.start
+          );
         } else {
           video.credits = null;
         }
@@ -609,41 +617,56 @@ window.video = {
     });
   },
 
-  // "Skip intro" only inside the intro: seeking back before it (or past
-  // it) hides it again.
+  // The skip button shows inside a part (not in its last 2 seconds). The
+  // credits only when the next episode does not play by itself (else its
+  // card is there). Recap and intro skip themselves when the settings say
+  // so, once each: seeking back into one shows the button instead.
   showSkip: function (time) {
-    var intro = video.intro;
-    // Not in its last 2 seconds: nothing left to skip.
-    var inside = time > intro.start && time < intro.end - 2;
-    if (intro.skipping) {
-      // Just skipped: the time still reported may be inside until the jump.
-      if (!inside) {
-        intro.skipping = false;
+    var autoNext = video.playbackPref("autoNext");
+    var current = null;
+    video.segments.forEach(function (segment) {
+      if (
+        time > segment.start &&
+        time < segment.end - 2 &&
+        (segment.kind !== "credits" || !autoNext)
+      ) {
+        current = segment;
       }
+    });
+    if (video.skipping) {
+      if (current === video.skipping) {
+        return; // the jump has not been reported yet
+      }
+      video.skipping = null;
+    }
+    if (current === video.skip) {
       return;
     }
-    if (inside && !intro.state) {
-      if (video.playbackPref("skipIntro")) {
-        // Skipped by itself (settings), once: seeking back into it later
-        // shows the button instead.
-        intro.start = intro.end;
-        player.forwardTo(intro.end);
-        return;
-      }
-      intro.state = true;
-      $("#skip-intro").show();
-    } else if (!inside && intro.state) {
-      intro.state = false;
+    video.skip = current;
+    if (!current) {
       $("#skip-intro").hide();
+      return;
     }
+    if (
+      (current.kind === "intro" || current.kind === "recap") &&
+      !current.skippedOnce &&
+      video.playbackPref("skipIntro")
+    ) {
+      current.skippedOnce = true;
+      video.skipSegment();
+      return;
+    }
+    $("#skip-intro span").text(translate.go("video.skips." + current.kind));
+    $("#skip-intro").show();
   },
 
-  // Gone at once, then the jump to the end of the intro.
-  skipIntro: function () {
-    video.intro.state = false;
-    video.intro.skipping = true;
+  // Gone at once, then the jump to the end of the part.
+  skipSegment: function () {
+    var segment = video.skip;
+    video.skip = null;
+    video.skipping = segment;
     $("#skip-intro").hide();
-    player.forwardTo(video.intro.end);
+    player.forwardTo(segment.end);
   },
 
   setAudios: function () {
@@ -977,7 +1000,7 @@ window.video = {
     var totalTime = player.getDuration();
     var timePercent = (100 * time) / totalTime;
 
-    video.intro && video.showSkip(time);
+    video.showSkip(time);
     // Seeking (left/right add up before it jumps): the thumbnail there.
     if (player.values.forward_rewind) {
       seekPreview.show(time);
