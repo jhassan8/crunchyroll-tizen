@@ -1,169 +1,190 @@
+/*
+ * Side menu. Closed: a column of icons exactly as wide as the margin where
+ * every screen's content starts (8vw); the current section is white, the
+ * rest dimmed. Open: a dark panel with the labels; the focus has a thin
+ * orange bar. Sizes in vh.
+ */
 #menu-screen {
+  position: absolute;
   left: 0;
   top: 0;
   height: 100%;
-  position: absolute;
   z-index: 5;
 }
 
 #menu-screen .content {
-  height: 100%;
-  width: 150px;
-  padding: 50px 35px 50px 65px;
-  /* transition: all 0.3s; */
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  width: 8vw;
+  height: 100%;
+  padding: 6vh 0;
 }
 
+/* Three parts: the profile on top, the sections centered on the screen
+   (the top and bottom parts are as tall as each other), the settings and
+   sign out at the bottom. */
+#menu-screen .content .profile-area,
 #menu-screen .content .options,
 #menu-screen .content .tools {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
 }
 
-#menu-screen .content .options .option,
-#menu-screen .content .tools .option {
+#menu-screen .content .profile-area,
+#menu-screen .content .tools {
+  height: 12.8vh;
+}
+
+#menu-screen .content .options {
+  flex: 1;
+  justify-content: center;
+}
+
+/* The sections a little more apart than the bottom tools. */
+#menu-screen .content .options .option {
+  height: 8.4vh;
+}
+
+#menu-screen .content .tools {
+  justify-content: flex-end;
+}
+
+/* An option: the icon centered in the closed column, its label after it. */
+#menu-screen .content .option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 6.4vh;
+  padding-left: calc((8vw - 2.8vh) / 2);
   color: #fff;
-  font-size: 25px;
-  opacity: 0.5;
-  margin: 30px 0;
+  opacity: 0.45;
 }
 
-#menu-screen .content .options .option i,
-#menu-screen .content .tools .option i {
-  float: left;
-  width: 30px;
+#menu-screen .content .option i {
+  flex-shrink: 0;
+  width: 2.8vh;
+  font-size: 2.5vh;
   text-align: center;
 }
 
-#menu-screen .content .options .option p,
-#menu-screen .content .tools .option p {
-  float: left;
-  width: 0;
-  overflow: hidden;
-  height: 0;
-  margin: 0;
-  margin-left: 20px;
-  line-height: 22px;
+#menu-screen .content .option p {
+  margin: 0 0 0 2.2vh;
+  font-size: 2.1vh;
   text-transform: uppercase;
-  /* transition: width 0.3s; */
   white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
 }
 
-#menu-screen .content .options .option.selected,
-#menu-screen .content .tools .option.selected,
-#menu-screen .content .options .option.focus,
-#menu-screen .content .tools .option.focus {
+/* The current section. */
+#menu-screen .content .option.selected {
   opacity: 1;
-  position: relative;
 }
 
-#menu-screen .content .options .option.focus::after,
-#menu-screen .content .tools .option.focus::after {
+/* The focus (menu open): a thin orange bar on the left edge. */
+#menu-screen .content .option.focus {
+  opacity: 1;
+}
+
+#menu-screen .content .option.focus p {
+  font-weight: bold;
+}
+
+#menu-screen .content .option.focus::before {
   content: "";
-  background: #f47521;
-  /* box-shadow: 0 0 25px 6px #f47521, 0 0 15px 6px #f47521 inset; */
-  width: 15px;
-  height: 60px;
   position: absolute;
-  left: -65px;
-  top: -15px;
+  left: 0;
+  top: 50%;
+  width: 0.5vh;
+  height: 4.2vh;
+  margin-top: -2.1vh;
+  background: #f47521;
 }
 
+/* Open: the screen dims and the panel fades into it. */
 .open-menu #menu-screen {
-  background: rgba(0, 0, 0, 0.5);
   width: 100vw;
+  background: rgba(0, 0, 0, 0.5);
 }
 
 .open-menu #menu-screen .content {
+  width: 30vw;
   background: linear-gradient(
     90deg,
-    rgb(0, 0, 0) 0%,
-    rgb(0, 0, 0) 40%,
+    #000 0%,
+    #000 45%,
     rgba(0, 0, 0, 0) 100%
   );
-  width: 600px;
 }
 
-.open-menu #menu-screen .content .options .option p,
-.open-menu #menu-screen .content .tools .option p {
-  width: 300px;
-  height: unset;
-}
-
-.open-menu #menu-screen .content .profile.premium i {
-  display: block;
-}
-
-#menu-screen .content .options .profile {
-  display: flex;
-  align-items: center;
-  margin-bottom: 125px;
+.open-menu #menu-screen .content .option p {
   opacity: 1;
 }
 
-#menu-screen .content .options .profile .profile-text {
-  width: 0;
-  overflow: hidden;
-  height: 0;
-  margin: 0;
-  text-transform: uppercase;
-  margin-left: 20px;
+/* The profile: its avatar on top, the name and "change" when open; the
+   focus is an orange ring instead of the bar. */
+#menu-screen .content .profile-area .profile {
+  height: auto;
+  padding-left: calc((8vw - 6vh) / 2);
+  opacity: 1;
 }
 
-#menu-screen .content .options .profile .profile-text .profile-change {
-  font-size: 12px;
-  opacity: 0.6;
+#menu-screen .content .profile-area .profile.focus::before {
+  display: none;
 }
 
-#menu-screen .content .options .profile .avatar {
+#menu-screen .content .profile-area .profile .avatar {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 6vh;
+  height: 6vh;
+  border: 0.4vh solid transparent;
   border-radius: 50%;
   overflow: hidden;
-  opacity: 0.6;
-  width: 60px;
-  height: 60px;
-  margin-left: -10px;
-  opacity: 1;
-  float: left;
-  border: 5px solid transparent;
 }
 
-#menu-screen .content .options .profile .avatar img {
-  float: left;
+#menu-screen .content .profile-area .profile.focus .avatar {
+  border-color: #f47521;
+}
+
+#menu-screen .content .profile-area .profile .avatar img {
+  display: block;
   width: 100%;
+  height: 100%;
 }
 
-#menu-screen .content .options .profile .profile-name {
-  float: left;
-  line-height: 22px;
-  /* transition: width 0.3s; */
+#menu-screen .content .profile-area .profile .profile-text {
+  margin-left: 1.8vh;
+  text-transform: uppercase;
   white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.open-menu #menu-screen .content .profile-area .profile .profile-text {
+  opacity: 1;
+}
+
+#menu-screen .content .profile-area .profile .profile-name {
   color: #fff;
-  font-size: 18px;
+  font-size: 2vh;
 }
 
-#menu-screen .content .options .profile .profile-name span {
-  float: left;
-}
-
-#menu-screen .content .options .profile i {
+#menu-screen .content .profile-area .profile .profile-name i {
+  display: none;
+  margin-left: 0.8vh;
   color: #f47521;
-  font-size: 15px;
-  line-height: 20px;
-  display: none;
+  font-size: 1.6vh;
 }
 
-.open-menu #menu-screen .content .options .profile .profile-text {
-  width: auto;
-  height: unset;
+#menu-screen .content .profile-area .profile.premium .profile-name i {
+  display: inline;
 }
 
-#menu-screen .content .options .profile.option.focus::after {
-  display: none;
-}
-
-#menu-screen .content .options .profile.option.focus .avatar {
-  border: 5px solid #f47521;
+#menu-screen .content .profile-area .profile .profile-change {
+  margin-top: 0.3vh;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1.5vh;
 }

@@ -93,7 +93,7 @@ window.menu = {
 
     menu_element.innerHTML = `
     <div class="content">
-      <div class="options">
+      <div class="profile-area">
         <div class="option profile ${session.storage.account.premium ? "premium" : ""}">
           <div class="avatar">
             <img src="https://static.crunchyroll.com/assets/avatar/170x170/${
@@ -108,6 +108,8 @@ window.menu = {
             <div class="profile-change">${translate.go('profiles.change')}</div>
           </div>
         </div>
+      </div>
+      <div class="options">
         ${menu_options}
       </div>
       <div class="tools">
@@ -192,6 +194,17 @@ window.menu = {
           test = menu.options[current].action.split(".");
           window[test[0]][test[1]]();
           menu.close();
+        } else if (menu.options[current].event === "logout") {
+          // Signing out needs the code or the password again: ask first, the
+          // focus on cancel.
+          confirmDialog.open({
+            message: translate.go("menu.logout_question"),
+            yes: translate.go("menu.logout_yes"),
+            no: translate.go("menu.logout_no"),
+            onYes: function () {
+              main.events.logout();
+            },
+          });
         } else if (menu.options[current].event) {
           window.main.events[menu.options[current].event]();
         }

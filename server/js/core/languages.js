@@ -348,6 +348,9 @@ window.languages = {
       profiles: "Profiles",
       settings: "Settings",
       logout: "Logout",
+      logout_question: "Sign out of Crunchyroll on this TV?",
+      logout_yes: "Sign out",
+      logout_no: "Cancel",
     },
     home: {
       banner: {
@@ -535,6 +538,9 @@ window.languages = {
       browse: "Explorar",
       settings: "Configuración",
       logout: "Cerrar sesión",
+      logout_question: "¿Cerrar sesión de Crunchyroll en esta TV?",
+      logout_yes: "Cerrar sesión",
+      logout_no: "Cancelar",
     },
     home: {
       banner: {
