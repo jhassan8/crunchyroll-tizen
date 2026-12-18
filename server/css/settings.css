@@ -1,96 +1,180 @@
-#settings-screen {
-  width: 100%;
-  height: 100%;
-  background: #000;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
+/*
+ * Settings: the bar with the title (shelf.css), then the options in groups
+ * on the left and the values of the focused one on the right. Sizes in vh.
+ */
 #settings-screen .content {
   display: flex;
-  justify-content: center;
-  height: 65vh;
-  min-width: 70vw;
+  flex-direction: column;
 }
 
-#settings-screen .content .container {
-  padding: 0 70px;
+#settings-screen .settings-body {
   flex: 1;
-  position: relative;
+  min-height: 0;
+  display: flex;
+  padding: 0 calc(3vw + 0.75vh) 6vh calc(8vw + 0.75vh);
 }
 
-#settings-screen .content .container-mid {
-  padding: 0 50px;
-  width: 40%;
-  position: relative;
+/* Lists that move a track to keep the focus in view (settings.keepInView). */
+#settings-screen .settings-options,
+#settings-screen .values-list {
   overflow: hidden;
 }
 
-#settings-screen .content .container-mid::after {
-  content: "";
-  height: 100%;
-  border-left: 2px solid rgba(256, 256, 256, 0.3);
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  margin: auto;
+#settings-screen .track {
+  transition: transform 0.15s ease-out;
 }
 
-#settings-screen .content .container-mid ul,
-#settings-screen .content .container ul {
-  padding: 0;
+/* ---------- options ---------- */
+
+#settings-screen .settings-options {
+  width: 46%;
+  margin-right: 5vw;
 }
 
-#settings-screen .content .container-mid ul li,
-#settings-screen .content .container ul li {
+#settings-screen .group {
+  padding: 2.6vh 2vh 1vh;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 1.8vh;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+#settings-screen .group:first-child {
+  padding-top: 0;
+}
+
+/* A row: the option and, on the right, its current value. */
+#settings-screen .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5vh 2vh;
+  border: 0.25vh solid transparent;
   color: #fff;
-  font-size: 3vh;
-  padding: 15px 25px;
-  opacity: 0.5;
-  margin: 30px 0;
+  opacity: 0.6;
+}
+
+#settings-screen .row .label {
+  font-size: 2.4vh;
+  white-space: nowrap;
+}
+
+#settings-screen .row .value {
+  min-width: 0;
+  margin-left: 3vh;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 2vh;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  height: 74px;
-  border: 2px solid transparent;
 }
 
-#settings-screen .content .container-mid ul li.selected,
-#settings-screen .content .container ul li.selected {
-  border: 2px solid rgba(244, 130, 33, 0.9);
+#settings-screen .row.selected {
+  border-color: #f47521;
   opacity: 1;
 }
 
-#settings-screen .content .container-mid ul li.active,
-#settings-screen .content .container ul li.active {
+/* The option whose values have the focus. */
+#settings-screen .row.current {
   opacity: 1;
-  position: relative;
-  padding-left: 50px;
+  background: rgba(255, 255, 255, 0.08);
 }
 
-#settings-screen .content .container-mid ul li.active::after,
-#settings-screen .content .container ul li.active::after {
-  content: "";
-  position: absolute;
-  left: 26px;
-  top: 24px;
-  border-left: 10px solid white;
-  border-bottom: 10px solid transparent;
-  border-top: 10px solid transparent;
+/* ---------- values ---------- */
+
+#settings-screen .settings-values {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-#settings-screen .content #settings-details {
-  overflow: hidden;
+#settings-screen .values-title {
+  padding: 0 2vh 1.6vh;
+  color: #fff;
+  font-size: 2.6vh;
+  font-weight: bold;
 }
 
-#settings-screen .content .container .list-active {
-  height: 100%;
-  margin: 0;
+#settings-screen .values-list {
+  flex: 1;
+  min-height: 0;
 }
 
-#settings-screen #settings-menu {
-  margin-top: 0;
+#settings-screen .values-list .value {
+  display: flex;
+  align-items: center;
+  padding: 1.3vh 2vh;
+  border: 0.25vh solid transparent;
+  color: #fff;
+  font-size: 2.3vh;
+  opacity: 0.6;
+}
+
+#settings-screen .values-list .value i {
+  width: 2.4vh;
+  margin-right: 1.6vh;
+  color: #f47521;
+  visibility: hidden;
+}
+
+#settings-screen .values-list .value.active {
+  opacity: 1;
+}
+
+#settings-screen .values-list .value.active i {
+  visibility: visible;
+}
+
+#settings-screen .values-list .value.selected {
+  border-color: #f47521;
+  opacity: 1;
+}
+
+/* A sample subtitle with the size and background of the value focused. */
+#settings-screen .preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20vh;
+  margin-top: 2vh;
+  background: linear-gradient(135deg, #3a3f55 0%, #1d2030 100%);
+}
+
+#settings-screen .preview span {
+  padding: 0.3vh 1vh;
+  color: #fff;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  text-shadow: 0 0 0.3vh #000, 0.15vh 0.15vh 0.2vh #000, -0.15vh -0.15vh 0.2vh #000;
+}
+
+/* ---------- about ---------- */
+
+#settings-screen .about {
+  padding: 0 2vh;
+  color: #fff;
+}
+
+#settings-screen .about-name {
+  font-size: 4vh;
+  font-weight: bolder;
+  text-transform: uppercase;
+}
+
+#settings-screen .about-note {
+  margin: 0.8vh 0 3vh;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1.9vh;
+}
+
+#settings-screen .about-row {
+  display: flex;
+  padding: 1.2vh 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 2.1vh;
+}
+
+#settings-screen .about-row span {
+  width: 18vh;
+  color: rgba(255, 255, 255, 0.6);
 }
