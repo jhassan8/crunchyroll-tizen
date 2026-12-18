@@ -1,0 +1,10 @@
+/* Base text font. Lato covers latin scripts only; the other languages
+   (Cyrillic, Arabic, Hindi, Thai...) fall back to the TV's sans-serif font
+   instead of a serif one. Here and not in css/app.css so that it also
+   reaches the online version. */
+body,
+input,
+textarea,
+button {
+  font-family: "Lato", sans-serif;
+}
