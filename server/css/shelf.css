@@ -119,7 +119,8 @@
 .shelf-screen .content .details.full .background img {
   position: fixed;
   width: 100%;
-  min-height: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .shelf-screen .content .details .info {
@@ -146,6 +147,23 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+}
+
+/* The series logo in place of the name (the home's hero), once loaded. */
+.shelf-screen .content .details .info .title-logo {
+  display: none;
+  max-width: 80vh;
+  max-height: 22vh;
+  object-fit: contain;
+  object-position: left bottom;
+}
+
+.shelf-screen .content .details .info.with-logo .title-logo {
+  display: block;
+}
+
+.shelf-screen .content .details .info.with-logo .title {
+  display: none;
 }
 
 .shelf-screen .content .details .info .title.long {

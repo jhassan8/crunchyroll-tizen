@@ -420,6 +420,7 @@ Shelf.headerHtml = function (extra) {
         <img>
       </div>
       <div class="info">
+        <img class="title-logo">
         <div class="title"></div>
         <div class="meta"></div>
         <div class="description"></div>
@@ -437,10 +438,34 @@ Shelf.showItem = function (details, item) {
   var title = info.querySelector(".title");
   title.textContent = item.title || "";
   title.classList.toggle("long", (item.title || "").length > 26);
+  Shelf.showLogo(info, item.logo);
   info.querySelector(".meta").innerHTML = Shelf.metaHtml(item);
   info.querySelector(".description").textContent = item.description || "";
   var meta = item.meta || {};
   info.querySelector(".genres").textContent = (meta.genres || []).join(" · ");
+};
+
+// The series logo in place of its name (the home's hero has one): the
+// name shows until the logo has loaded, and stays if it fails.
+Shelf.showLogo = function (info, url) {
+  var logo = info.querySelector(".title-logo");
+  var title = info.querySelector(".title");
+  info.classList.remove("with-logo");
+  if (!logo) {
+    return;
+  }
+  logo.onload = null;
+  logo.removeAttribute("src");
+  if (!url) {
+    return;
+  }
+  logo.onload = function () {
+    if (logo.getAttribute("src") === url) {
+      info.classList.add("with-logo");
+    }
+  };
+  logo.setAttribute("src", url);
+  title.setAttribute("aria-label", title.textContent);
 };
 
 // "16+  2019 · 3 seasons · 73 episodes · Sub | Dub" for a series,

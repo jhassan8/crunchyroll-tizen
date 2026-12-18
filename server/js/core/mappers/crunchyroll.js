@@ -99,7 +99,24 @@ window.mapper = {
     });
     if (hero) {
       mapper.objects([hero.props.contentId], function (items) {
-        home.data.main.banner = items[0] || null;
+        var banner = items[0] || null;
+        // The feed's own texts are translated for the hero, even when the
+        // catalog has the series only in English (new series).
+        if (banner && hero.props.title) {
+          banner.title = hero.props.title;
+        }
+        if (banner && hero.props.description) {
+          banner.description = hero.props.description;
+        }
+        // Its logo and key art (curation art, paths of the image service):
+        // the art leaves the left side dark for the texts.
+        if (banner && hero.props.logoImage) {
+          banner.logo = mapper.imageResizer + "800" + hero.props.logoImage;
+        }
+        if (banner && hero.props.wideImage) {
+          banner.background = mapper.imageResizer + "1920" + hero.props.wideImage;
+        }
+        home.data.main.banner = banner;
         finish();
       });
     } else {
