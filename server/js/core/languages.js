@@ -420,6 +420,13 @@ window.languages = {
         premium: "Your Crunchyroll plan does not include this video.",
         generic: "This video could not be played. Try again later.",
       },
+      options: {
+        next: "Next episode",
+        speed: "Speed {speed}x",
+        languages: "Audio and subtitles",
+        aspect: "Screen",
+      },
+      up_next: "Up next",
     },
     settings: {
       menu: {
@@ -433,6 +440,8 @@ window.languages = {
         subtitle_render: "Subtitle source",
         subtitle_size: "Subtitle size",
         subtitle_background: "Subtitle background",
+        autoplay: "Play the next episode",
+        skip_intro: "Skip the intro automatically",
       },
       subtitles: {
         render_hard: "Built into the video when available",
@@ -627,6 +636,13 @@ window.languages = {
         premium: "Tu plan de Crunchyroll no incluye este video.",
         generic: "No se pudo reproducir este video. Inténtalo más tarde.",
       },
+      options: {
+        next: "Siguiente episodio",
+        speed: "Velocidad {speed}x",
+        languages: "Audio y subtítulos",
+        aspect: "Pantalla",
+      },
+      up_next: "A continuación",
     },
     settings: {
       menu: {
@@ -640,6 +656,8 @@ window.languages = {
         subtitle_render: "Fuente de subtítulos",
         subtitle_size: "Tamaño de subtítulos",
         subtitle_background: "Fondo de subtítulos",
+        autoplay: "Reproducir el siguiente episodio",
+        skip_intro: "Omitir la intro automáticamente",
       },
       subtitles: {
         render_hard: "Integrados en el video si están disponibles",

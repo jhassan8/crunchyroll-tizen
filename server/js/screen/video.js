@@ -20,20 +20,24 @@ window.video = {
   options: [
     {
       icon: "fa-solid fa-forward-step",
+      label: "next",
       action: "nextEpisode",
       param: true,
     },
     {
-      icon: "fa-solid fa-play playback-speed",
+      icon: "fa-solid fa-gauge-high playback-speed",
+      label: "speed",
       action: "playbackSpeed",
       param: true,
     },
     {
-      icon: "fa-solid fa-message",
+      icon: "fa-solid fa-closed-captioning",
+      label: "languages",
       action: "openLanguages",
     },
     {
       icon: "toggle-aspect fa-solid fa-expand",
+      label: "aspect",
       action: "toggleAspectRatio",
     },
   ],
@@ -71,6 +75,21 @@ window.video = {
     selected: false,
   },
 
+  // Playback choices of the settings: autoNext (play the next episode when
+  // one ends, on by default) and skipIntro (off by default). With a value
+  // it is saved.
+  playbackPref: function (name, value) {
+    var defaults = { autoNext: true, skipIntro: false };
+    var prefs = session.storage.playback || {};
+    if (value === undefined) {
+      return prefs[name] === undefined ? defaults[name] : prefs[name];
+    }
+    prefs[name] = !!value;
+    session.storage.playback = prefs;
+    session.update();
+    return prefs[name];
+  },
+
   toggleAspectRatio: function () {
     video.aspect =
       video.aspect < video.aspects.length - 1 ? video.aspect + 1 : 0;
@@ -89,13 +108,37 @@ window.video = {
     $(".player-settings").hide();
     video.setAudios();
     video.setSubtitles();
+    // It opens on the audio column (the subtitles keep their active one).
+    $("#subtitles .option.selected").removeClass("selected");
     $(".settings-slide").addClass("open");
+    video.scrollLanguages();
   },
 
+  // The top right controls; the focused one shows its name under it.
   getSettings: function () {
     return video.options
-      .map((element) => `<i class="${element.icon}"></i>`)
+      .map((element) => `<i class="${element.icon}" data-label="${video.optionLabel(element)}"></i>`)
       .join("");
+  },
+
+  optionLabel: function (option) {
+    return translate.go("video.options." + option.label, { speed: video.speed.active });
+  },
+
+  // "S1 E5 · Title" under the series name.
+  episodeLine: function (item) {
+    var parts = [];
+    if (item.episode_number) {
+      parts.push(
+        item.season_number
+          ? translate.go("home.meta.season", { season: item.season_number, episode: item.episode_number })
+          : translate.go("home.meta.episode", { episode: item.episode_number })
+      );
+    }
+    if (item.episode) {
+      parts.push(item.episode);
+    }
+    return parts.join(" · ");
   },
 
   init: function (item) {
@@ -119,10 +162,8 @@ window.video = {
           </div>
         </div>
         <div class="details">
-          <div id="title">${item.serie}</div>
-          <div id="subtitle">
-            ${item.season_number}x${item.episode_number} - ${item.episode}
-          </div>
+          <div id="title"></div>
+          <div id="subtitle"></div>
         </div>
         <div class="progress">
           <div id="time">00:00:00</div>
@@ -141,10 +182,12 @@ window.video = {
         <div id="osd-icon-data" class="percent"></div>
       </div>
       <div class="next-episode">
+        <div class="next-episode-label">${translate.go("video.up_next")}</div>
         <div class="next-episode-image">
           <img id="next-episode-image">
           <div id="next-episode-count"></div>
         </div>
+        <div id="next-episode-title"></div>
       </div>
 
       <div id="skip-intro">
@@ -155,14 +198,20 @@ window.video = {
 
       <div class="settings-slide">
         <div id="languages-content">
-          <div class="title">${translate.go("video.languages.audios")}</div>
-          <ul id="audios"></ul>
-          <div class="title">${translate.go("video.languages.subtitles")}</div>
-          <ul id="subtitles"></ul>
+          <div class="languages-column">
+            <div class="title">${translate.go("video.languages.audios")}</div>
+            <ul id="audios"></ul>
+          </div>
+          <div class="languages-column">
+            <div class="title">${translate.go("video.languages.subtitles")}</div>
+            <ul id="subtitles"></ul>
+          </div>
         </div>
       </div>
     </div>`;
     document.body.appendChild(video_element);
+    document.getElementById("title").textContent = item.serie || "";
+    document.getElementById("subtitle").textContent = video.episodeLine(item);
 
     $(`#${home.id}`).hide();
     video.previous = main.state;
@@ -179,6 +228,7 @@ window.video = {
     } catch (error) {}
     var close = video.onClose;
     video.onClose = null;
+    seekPreview.reset(null);
     video.hideOSD();
     player.stop();
     clearTimeout(video.timers.osd.object);
@@ -251,13 +301,14 @@ window.video = {
         break;
       case tvKey.KEY_ENTER:
       case tvKey.KEY_PANEL_ENTER:
+        // Audio and subtitles panel: Enter chooses there, nothing else.
         if (video.settings.open) {
           osd = false;
           var selected = $("#languages-content .option.selected");
           var isAudio = selected.parent().attr("id") === "audios";
           var active = selected.parent().children(".option.active");
 
-          if (active[0] !== selected[0]) {
+          if (selected.length && active[0] !== selected[0]) {
             var options = selected.parent().children(".option");
 
             options.removeClass("active");
@@ -267,33 +318,35 @@ window.video = {
               ? video.changeAudio(options.index(selected[0]))
               : video.changeSubtitle(options.index(selected[0]));
           }
+          break;
         }
+        // A control focused (top right, or the speeds): Enter is for it.
+        if (video.option && document.getElementById("osd").style.opacity == 1) {
+          var index = $("#setting-options i").index($("#setting-options i.selected"));
+          if (video.speed.state) {
+            index = 1;
+          }
+          osd = !video[video.options[index].action](video.options[index].param);
+          break;
+        }
+        // Otherwise: skip the intro or go to the next episode when offered,
+        // else play / pause.
         if (video.intro && video.intro.state) {
           osd = false;
-          player.forwardTo(video.intro.end);
-        } else {
-          if (video.next.status) {
-            clearInterval(video.timers.next);
-            video.playNext();
-          } else {
-            if (document.getElementById("osd").style.opacity == 1) {
-              if (!video.option) {
-                player.playPause();
-              } else {
-                var selected = $("#setting-options i").index(
-                  $("#setting-options i.selected")
-                );
-                osd = !video[video.options[selected].action](
-                  video.options[selected].param
-                );
-              }
-            }
-          }
+          video.skipIntro();
+        } else if (video.next.status) {
+          clearInterval(video.timers.next);
+          video.playNext();
+        } else if (document.getElementById("osd").style.opacity == 1) {
+          player.playPause();
         }
         break;
       case tvKey.KEY_PREVIOUS:
       case tvKey.KEY_LEFT:
-        if (video.option) {
+        if (video.settings.open) {
+          osd = false;
+          video.languageColumn("audios");
+        } else if (video.option) {
           if (video.speed.state) {
             osd = false;
             video.setSpeed(-1);
@@ -311,7 +364,10 @@ window.video = {
         break;
       case tvKey.KEY_RIGHT:
       case tvKey.KEY_NEXT:
-        if (video.option) {
+        if (video.settings.open) {
+          osd = false;
+          video.languageColumn("subtitles");
+        } else if (video.option) {
           if (video.speed.state) {
             osd = false;
             video.setSpeed(1);
@@ -329,30 +385,8 @@ window.video = {
         break;
       case tvKey.KEY_UP:
         if (video.settings.open) {
-          var options = $("#languages-content .option");
-          var current = options.index($("#languages-content .option.selected"));
-
-          options.removeClass("selected");
-
-          var newCurrent = current > 0 ? current - 1 : current;
-          options.eq(newCurrent).addClass("selected");
-
-          var listSelected = $("#languages-content .option.selected").parent();
-
-          var marginTop = 0;
-          var max = listSelected.attr("id") === "audios" ? 4 : 3;
-          var currentInList = listSelected
-            .children()
-            .index($("#languages-content .option.selected"));
-          if (listSelected.children().length > max && currentInList > max - 1) {
-            if (currentInList > listSelected.children().length - (max - 1)) {
-              marginTop = -((listSelected.children().length - max) * 82);
-            } else {
-              marginTop = -((currentInList - (max - 1)) * 82);
-            }
-          }
-
-          listSelected.children().first()[0].style.marginTop = `${marginTop}px`;
+          osd = false;
+          video.moveLanguage(-1);
         } else {
           if (
             document.getElementById("osd").style.opacity == 1 &&
@@ -365,30 +399,8 @@ window.video = {
         break;
       case tvKey.KEY_DOWN:
         if (video.settings.open) {
-          var options = $("#languages-content .option");
-          var current = options.index($("#languages-content .option.selected"));
-
-          options.removeClass("selected");
-
-          var newCurrent = current < options.length - 1 ? current + 1 : current;
-          options.eq(newCurrent).addClass("selected");
-
-          var listSelected = $("#languages-content .option.selected").parent();
-
-          var marginTop = 0;
-          var max = listSelected.attr("id") === "audios" ? 4 : 3;
-          var currentInList = listSelected
-            .children()
-            .index($("#languages-content .option.selected"));
-          if (listSelected.children().length > max && currentInList > max - 1) {
-            if (currentInList > listSelected.children().length - (max - 1)) {
-              marginTop = -((listSelected.children().length - max) * 82);
-            } else {
-              marginTop = -((currentInList - (max - 1)) * 82);
-            }
-          }
-
-          listSelected.children().first()[0].style.marginTop = `${marginTop}px`;
+          osd = false;
+          video.moveLanguage(1);
         } else if (video.speed.state) {
           video.hidePlaySpeed();
           video.showOSD();
@@ -399,13 +411,21 @@ window.video = {
         break;
     }
     !video.settings.open && !video.speed.state && osd && video.showOSD();
+    // With the focus on a control, Enter is not "skip intro": it dims.
+    $("#video-screen").toggleClass("on-controls", !!video.option || video.settings.open);
   },
 
+  // The episode ended: the next one when the settings say so (announced or
+  // looked up now), else the player closes.
   end: function () {
-    if (video.next.status) {
+    if (!video.playbackPref("autoNext")) {
+      video.destroy();
+    } else if (video.next.status && video.next.episode) {
       video.playNext();
     } else {
-      video.destroy();
+      video.nextEpisode(true, function () {
+        video.destroy();
+      });
     }
   },
 
@@ -418,6 +438,7 @@ window.video = {
       success: function (data) {
         video.token = data.token;
         video.hideError();
+        seekPreview.reset(data.bifs);
         video.stopNext();
         video.setSkipIntro(item.id);
         video.next.shown = false;
@@ -588,20 +609,41 @@ window.video = {
     });
   },
 
+  // "Skip intro" only inside the intro: seeking back before it (or past
+  // it) hides it again.
   showSkip: function (time) {
-    if (time > video.intro.end) {
-      video.intro.state = false;
-      $("#skip-intro").hide();
-    } else {
-      if (
-        !video.intro.state &&
-        time > video.intro.start &&
-        time < video.intro.end
-      ) {
-        video.intro.state = true;
-        $("#skip-intro").show();
+    var intro = video.intro;
+    // Not in its last 2 seconds: nothing left to skip.
+    var inside = time > intro.start && time < intro.end - 2;
+    if (intro.skipping) {
+      // Just skipped: the time still reported may be inside until the jump.
+      if (!inside) {
+        intro.skipping = false;
       }
+      return;
     }
+    if (inside && !intro.state) {
+      if (video.playbackPref("skipIntro")) {
+        // Skipped by itself (settings), once: seeking back into it later
+        // shows the button instead.
+        intro.start = intro.end;
+        player.forwardTo(intro.end);
+        return;
+      }
+      intro.state = true;
+      $("#skip-intro").show();
+    } else if (!inside && intro.state) {
+      intro.state = false;
+      $("#skip-intro").hide();
+    }
+  },
+
+  // Gone at once, then the jump to the end of the intro.
+  skipIntro: function () {
+    video.intro.state = false;
+    video.intro.skipping = true;
+    $("#skip-intro").hide();
+    player.forwardTo(video.intro.end);
   },
 
   setAudios: function () {
@@ -725,15 +767,18 @@ window.video = {
   },
 
   playNext: function () {
+    var next = video.next.episode;
     video.saveHistory(Math.floor(player.getDuration()));
-    video.play(video.next.episode);
-    $(".osd #title").text(video.next.episode.serie);
-    $(".osd #subtitle").text(
-      `${video.next.episode.season_number}x${video.next.episode.episode_number} - ${video.next.episode.episode}`
-    );
+    video.stopNext();
+    video.play(next);
+    document.getElementById("title").textContent = next.serie || "";
+    document.getElementById("subtitle").textContent = video.episodeLine(next);
   },
 
-  nextEpisode: function (instant) {
+  // The next episode (Crunchyroll's up next for the one playing): played
+  // now (instant) or announced in a card until this one ends. none: called
+  // when there is no next episode.
+  nextEpisode: function (instant, none) {
     video.next.shown = true;
     try {
       service.continue({
@@ -741,14 +786,25 @@ window.video = {
           ids: video.episode,
         },
         success: function (data) {
-          video.next.episode = mapper.continue(data);
+          try {
+            video.next.episode = mapper.continue(data);
+          } catch (error) {
+            video.next.episode = null;
+          }
+          if (!video.next.episode || !video.next.episode.id || video.next.episode.id === video.episode) {
+            none && none();
+            return;
+          }
 
           if (instant) {
             video.playNext();
           } else {
             document
               .getElementById("next-episode-image")
-              .setAttribute("src", video.next.episode.background);
+              .setAttribute("src", mapper.image(video.next.episode.background, 480));
+            document.getElementById("next-episode-title").textContent = video.episodeLine(
+              video.next.episode
+            );
             $(".next-episode").show();
             video.next.status = true;
             video.timers.next = setInterval(() => {
@@ -765,27 +821,28 @@ window.video = {
         },
         error: function (error) {
           console.log(error);
+          none && none();
         },
       });
     } catch (error) {
       console.log(error);
+      none && none();
     }
   },
 
+  // The speeds in a row under the controls; left and right change it.
   playbackSpeed: function () {
     if (!video.speed.state) {
-      var speedsOptions = `
-        <ul id="speed-menu">
-          <span></span>
-          ${video.speed.options.map((e) => "<li>" + e + "</li>").join("")}
-        </ul>
-      `;
-
       video.speed.state = true;
       video.showOSD(true);
       $("#setting-options").hide();
-      $(".player-settings").append(speedsOptions);
-
+      $(".player-settings").append(
+        `<ul id="speed-menu">${video.speed.options
+          .map(function (speed) {
+            return `<li>${speed}x</li>`;
+          })
+          .join("")}</ul>`
+      );
       video.setSpeed(0);
       return true;
     }
@@ -802,35 +859,57 @@ window.video = {
 
   setSpeed: function (increment) {
     var index = video.speed.options.indexOf(video.speed.active);
-    var newIndex = index + increment;
-    if (newIndex >= 0 && newIndex < video.speed.options.length) {
-      if (newIndex === 3) {
-        var count = 0;
-        var width = 50;
-        $("#speed-menu").removeClass("to-rigth");
-        $("#speed-menu").removeClass("to-left");
-        var classDirection = "";
-      } else if (newIndex > 3) {
-        var count = newIndex - 3;
-        var width = 50 + count * 75;
-        var classDirection = "to-rigth";
-      } else {
-        var count = 3 - newIndex;
-        var width = 50 + count * 75;
-        var classDirection = "to-left";
-      }
+    var next = Math.max(0, Math.min(video.speed.options.length - 1, index + increment));
+    video.speed.active = video.speed.options[next];
+    player.speed(video.speed.active);
+    $("#speed-menu li").removeClass("active").eq(next).addClass("active");
+    $("#setting-options .playback-speed").attr(
+      "data-label",
+      video.optionLabel(video.options[1])
+    );
+  },
 
-      $("#speed-menu").addClass(classDirection);
-      $("#speed-menu span").css("width", width);
-
-      video.speed.active = video.speed.options[newIndex];
-      player.speed(video.speed.options[newIndex]);
+  // Up and down inside the column with the focus.
+  moveLanguage: function (step) {
+    var selected = $("#languages-content .option.selected");
+    var options = selected.parent().children(".option");
+    var next = options.index(selected[0]) + step;
+    if (next >= 0 && next < options.length) {
+      selected.removeClass("selected");
+      options.eq(next).addClass("selected");
+      video.scrollLanguages();
     }
+  },
+
+  // Left and right: the audio or the subtitle column, on its active option.
+  languageColumn: function (id) {
+    var list = $("#" + id);
+    if (!list.children(".option").length || list.children(".selected").length) {
+      return;
+    }
+    $("#languages-content .option.selected").removeClass("selected");
+    var target = list.children(".option.active");
+    (target.length ? target : list.children(".option").first()).addClass("selected");
+    video.scrollLanguages();
+  },
+
+  // Keeps the focused option of the audio and subtitle lists in view.
+  scrollLanguages: function () {
+    var item = document.querySelector("#languages-content .option.selected");
+    if (!item) {
+      return;
+    }
+    var list = item.parentNode;
+    var top = item.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
+    list.scrollTop = Math.max(0, top);
   },
 
   showOSD: function (noHide) {
     clearTimeout(video.timers.osd.object);
     var osd = document.getElementById("osd");
+    if (!osd) {
+      return; // the player closed with this very key
+    }
     osd.style.opacity = 1;
     var progress = osd.querySelector(".progress");
     subtitleRenderer.setBottomLimit(
@@ -845,9 +924,13 @@ window.video = {
 
   hideOSD: function () {
     video.option = false;
+    $("#video-screen").removeClass("on-controls");
     $("#setting-options").children().removeClass("selected");
     video.timers.osd.object = null;
     var osd = document.getElementById("osd");
+    if (!osd) {
+      return;
+    }
     osd.style.opacity = 0;
     subtitleRenderer.setBottomLimit(null);
   },
@@ -886,17 +969,29 @@ window.video = {
   },
 
   setPlayingTime: function () {
+    if (!document.getElementById(video.id)) {
+      return; // a last time update after the player closed
+    }
     var time = player.getPlayed() + player.values.forward_rewind;
     time = time < 0 ? 0 : time;
     var totalTime = player.getDuration();
     var timePercent = (100 * time) / totalTime;
 
     video.intro && video.showSkip(time);
+    // Seeking (left/right add up before it jumps): the thumbnail there.
+    if (player.values.forward_rewind) {
+      seekPreview.show(time);
+    } else {
+      seekPreview.hide();
+    }
 
+    // The credits started: announce the next episode (if it plays itself).
     if (
+      video.credits &&
       !video.next.shown &&
       player.state === player.states.PLAYING &&
-      time >= video.credits.start
+      time >= video.credits.start &&
+      video.playbackPref("autoNext")
     ) {
       video.nextEpisode();
     }

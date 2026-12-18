@@ -1,3 +1,8 @@
+/*
+ * Player: the video, the subtitles drawn by the app, and the on-screen
+ * controls (the series and episode on top, the controls on the top right,
+ * the progress at the bottom). Sizes in vh.
+ */
 #video-screen {
   width: 100%;
   height: 100%;
@@ -25,59 +30,56 @@
   object-fit: fill;
 }
 
+/* ---------- controls ---------- */
+
 #video-screen .osd {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 100%;
   height: 100%;
-  background-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.6) 0%,
-    rgba(0, 0, 0, 0.3) 30%,
-    rgba(0, 0, 0, 0) 50%,
-    rgba(0, 0, 0, 0) 80%,
-    rgba(0, 0, 0, 0.3) 90%,
-    rgba(0, 0, 0, 0.6) 100%
-  );
-  position: absolute;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  left: 0;
-  top: 0;
   opacity: 0;
-  /* transition: opacity 0.5s; */
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.7) 0%,
+    rgba(0, 0, 0, 0) 30%,
+    rgba(0, 0, 0, 0) 70%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
 }
 
 #video-screen .osd .details {
-  width: 100%;
-  padding: 2rem 4rem;
+  padding: 6vh 40vw 0 5vw;
 }
 
 #video-screen .osd .details #title {
-  padding: 1rem 0;
-  font-size: 5.8vh;
-  font-weight: bold;
   color: #fff;
-  max-width: 75%;
+  font-size: 4.6vh;
+  font-weight: bolder;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 #video-screen .osd .details #subtitle {
-  padding: 0.3rem 0;
-  font-size: 4vh;
-  font-weight: bold;
-  color: #fff;
+  margin-top: 1vh;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 2.6vh;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-#video-screen .osd .details #description {
-  padding: 0.3rem;
-  font-size: 2vh;
-  font-weight: bold;
-  color: #fff;
-}
-
+/* Top right: next episode, speed, audio and subtitles, screen. The focused
+   one turns orange and shows its name under it. */
 #video-screen .osd .player-settings {
   position: absolute;
-  right: 0;
-  padding: 60px;
+  top: 6vh;
+  right: 5vw;
 }
 
 #video-screen .osd .player-settings #setting-options {
@@ -86,162 +88,208 @@
 }
 
 #video-screen .osd .player-settings #setting-options i {
+  position: relative;
+  width: 4.4vh;
+  margin-left: 3.6vh;
   color: #fff;
-  font-size: 45px;
-  opacity: 0.5;
-  margin: 0 30px;
-  width: 45px;
-  height: 45px;
-}
-
-#video-screen .osd .player-settings #setting-options i.playback-speed {
-  font-size: 18px;
-  border-radius: 50px;
+  font-size: 3.8vh;
   text-align: center;
-  line-height: 38px;
-  border: 4px solid;
-  border-style: solid solid dashed dashed;
+  opacity: 0.6;
 }
 
 #video-screen .osd .player-settings #setting-options i.selected {
+  color: #f47521;
   opacity: 1;
 }
 
+#video-screen .osd .player-settings #setting-options i.selected::after {
+  content: attr(data-label);
+  position: absolute;
+  top: 6vh;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 2vh;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+/* Speeds in a row: the current one has the orange outline. */
 #video-screen .osd .player-settings #speed-menu {
   display: flex;
-  align-items: center;
-  color: #fff;
-  font-size: 22px;
-  list-style: none;
   margin: 0;
-  padding: 10px 20px;
-  border-radius: 50px;
-  position: relative;
-}
-
-#video-screen .osd .player-settings #speed-menu span {
-  content: '';
-  background: rgba(244, 130, 33, 0.7);
-  width: 50px;
-  height: 50px;
-  position: absolute;
-  border-radius: 50px;
-  margin: auto;
-  right: 0;
-  left: 0;
-  margin-right: 310px;
-}
-
-#video-screen .osd .player-settings #speed-menu.to-rigth span {
-  margin-left: 240px;
-  margin-right: auto;
-}
-
-#video-screen .osd .player-settings #speed-menu.to-rigth span::before {
-  border-right: 5px solid rgba(244, 130, 33, 0.7);
-  right: 0;
-  margin-right: -10px;
-}
-
-#video-screen .osd .player-settings #speed-menu.to-left span::before {
-  border-left: 5px solid rgba(244, 130, 33, 0.7);
-  margin-left: -10px;
-}
-
-#video-screen .osd .player-settings #speed-menu span::before {
-  content: '';
-  width: 50px;
-  height: 50px;
-  position: absolute;
-  border-radius: 50px;
+  padding: 0;
+  list-style: none;
 }
 
 #video-screen .osd .player-settings #speed-menu li {
-  font-weight: bold;
-  font-size: 20px;
-  margin: 10px;
-  opacity: 0.5;
-  width: 50px;
-  text-align: center;
+  margin-left: 1vh;
+  padding: 0.8vh 1.4vh;
+  border: 0.25vh solid transparent;
+  color: #fff;
+  font-size: 2.2vh;
+  opacity: 0.6;
 }
+
+#video-screen .osd .player-settings #speed-menu li.active {
+  border-color: #f47521;
+  color: #f47521;
+  opacity: 1;
+}
+
+/* Progress: a thin orange bar between the times. */
+#video-screen .osd .progress {
+  display: flex;
+  align-items: center;
+  padding: 0 5vw 6vh;
+}
+
+#video-screen .osd .progress #total,
+#video-screen .osd .progress #time {
+  color: #fff;
+  font-size: 2.2vh;
+}
+
+#video-screen .osd .progress #time {
+  margin-right: 2.4vh;
+}
+
+#video-screen .osd .progress #total {
+  margin-left: 2.4vh;
+  opacity: 0.7;
+}
+
+#video-screen .osd .progress .bar {
+  flex: 1;
+  height: 0.7vh;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+#video-screen .osd .progress .bar #played {
+  position: relative;
+  width: 0%;
+  max-width: 100%;
+  height: 100%;
+  background: #f47521;
+}
+
+/* The thumbnail while seeking (seek-preview.js), over the bar at the
+   position it would jump to. */
+#video-screen .osd .progress .bar .preview {
+  position: absolute;
+  right: -12vh;
+  bottom: 2.4vh;
+  width: 24vh;
+  height: 13.5vh;
+  border: 0.25vh solid #fff;
+  background: #000;
+  display: none;
+}
+
+#video-screen .osd .progress .bar .preview.on {
+  display: block;
+}
+
+#video-screen .osd .progress .bar .preview #preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- audio and subtitles ---------- */
 
 #video-screen .settings-slide {
   position: fixed;
-  width: 100%;
-  height: 100%;
   left: 0;
   top: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
   background: linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.8043418050814075) 70%,
-    rgba(0, 0, 0, 0.7959384437368697) 100%
+    rgba(0, 0, 0, 0) 20%,
+    rgba(0, 0, 0, 0.85) 45%,
+    rgba(0, 0, 0, 0.92) 100%
   );
-  display: none;
 }
 
 #video-screen .settings-slide.open {
   display: block;
 }
 
+/* Two columns, audio and subtitles: left and right move between them. */
 #languages-content {
-  width: 50%;
-  height: 100%;
-  right: 0;
   position: absolute;
-  margin: 0;
-  padding: 100px;
-  padding-left: 200px;
+  top: 0;
+  right: 0;
+  width: 58vw;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 9vh 5vw 8vh 0;
+  display: flex;
 }
 
-#languages-content #audios,
-#languages-content #subtitles {
-  padding: 0;
-  height: 370px;
-  overflow: hidden;
-  list-style: none;
-}
-
-#languages-content #subtitles {
-  height: 290px;
+#languages-content .languages-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: 3vw;
 }
 
 #languages-content .title {
-  color: white;
-  font-size: 35px;
+  margin: 0 0 1.4vh;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 2vh;
+  font-weight: bold;
   text-transform: uppercase;
-  margin: 30px 0;
+}
+
+/* Each list scrolls to keep its focused option in view (scrollLanguages). */
+#languages-content #audios,
+#languages-content #subtitles {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
 }
 
 #languages-content .option {
-  font-size: 35px;
-  color: white;
-  opacity: 0.5;
-  padding: 15px;
-  padding-left: 62px;
   position: relative;
-  margin: 5px 0;
-  border: 2px solid transparent;
+  padding: 1.2vh 2vh 1.2vh 4.6vh;
+  border: 0.25vh solid transparent;
+  color: #fff;
+  font-size: 2.4vh;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.6;
 }
 
-#languages-content .option:first-child {
-  margin-top: 0;
-}
-
-#languages-content .option.selected {
-  border: 2px solid rgba(244, 130, 33, 0.9);
+#languages-content .option.active {
   opacity: 1;
 }
 
-#languages-content .option.active::after {
-  content: "";
+#languages-content .option.active::before {
+  content: "\f00c";
   position: absolute;
-  border-left: 10px solid white;
-  border-bottom: 10px solid transparent;
-  border-top: 10px solid transparent;
-  left: 30px;
-  top: 27px;
+  left: 1.6vh;
+  color: #f47521;
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
 }
+
+#languages-content .option.selected {
+  border-color: #f47521;
+  opacity: 1;
+}
+
+/* ---------- center status (play, pause, seek, loading) ---------- */
 
 #video-screen .icon-status {
   position: absolute;
@@ -328,7 +376,7 @@
   width: 8vw;
   height: 8vw;
   border-radius: 100%;
-  border: 1.5rem solid rgba(255, 255, 255, 0.4);
+  border: 1.4vh solid rgba(255, 255, 255, 0.4);
   border-top-color: #fff;
   animation: spin 0.7s infinite linear;
 }
@@ -342,7 +390,7 @@
   color: #fff;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: 2.4vh;
   font-weight: bold;
   position: absolute;
 }
@@ -358,111 +406,80 @@
   }
 }
 
-#video-screen .osd .progress {
-  padding: 4rem 4rem;
-  width: 100%;
-  display: flex;
-  align-items: center;
-}
+/* ---------- next episode and skip intro ---------- */
 
-#video-screen .osd .progress #total,
-#video-screen .osd .progress #time {
-  font-size: 1.5rem;
-  color: #fff;
-  padding: 0 1rem;
-}
-
-#video-screen .osd .progress .bar {
-  border-radius: 50px;
-  background-color: rgba(255, 255, 255, 0.4);
-  width: 100%;
-  height: 1.5rem;
-  overflow: hidden;
-}
-
-#video-screen .osd .progress .bar #played {
-  background-color: #fff;
-  width: 0%;
-  height: 1.5rem;
-  position: relative;
-  max-width: 100%;
-}
-
-#video-screen .osd .progress .bar .preview {
-  position: absolute;
-  right: -9vw;
-  width: 18vw;
-  top: -11vw;
-  display: none;
-}
-
-#video-screen .osd .progress .bar .preview #preview {
-  width: 100%;
-}
-
+/* The next episode while the credits roll: its picture with the seconds
+   left, and its number and title. */
 #video-screen .next-episode {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(
-    270deg,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  height: 200px;
-  width: 410px;
-  margin-bottom: 140px;
-  padding: 25px;
-  padding-left: 120px;
+  right: 5vw;
+  bottom: 14vh;
+  width: 30vh;
   display: none;
+}
+
+#video-screen .next-episode .next-episode-label {
+  margin-bottom: 1vh;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.9vh;
+  text-transform: uppercase;
 }
 
 #video-screen .next-episode .next-episode-image {
-  width: 260px;
-  height: 150px;
   position: relative;
+  height: 16.9vh;
+  border: 0.25vh solid #f47521;
 }
 
 #video-screen .next-episode .next-episode-image img {
   width: 100%;
   height: 100%;
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
 #video-screen .next-episode .next-episode-image #next-episode-count {
-  color: #fff;
-  font-size: 40px;
-  font-weight: bolder;
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  margin: auto;
-  width: 85px;
-  height: 85px;
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 50%;
-  text-align: center;
-  line-height: 85px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 4.4vh;
+  font-weight: bolder;
+  text-shadow: 0 0 1vh #000;
+}
+
+#video-screen .next-episode #next-episode-title {
+  margin-top: 1vh;
+  color: #fff;
+  font-size: 2vh;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 #video-screen #skip-intro {
-  background: rgba(0, 0, 0, 0.4);
-  padding: 15px 30px;
-  z-index: 2;
-  right: 100px;
   position: absolute;
-  bottom: 0;
-  margin-bottom: 250px;
-  font-size: 35px;
-  color: #fff;
-  border-radius: 5px;
+  right: 5vw;
+  bottom: 14vh;
   display: none;
+  z-index: 2;
+  padding: 1.4vh 2.6vh;
+  border: 0.25vh solid #f47521;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 2.4vh;
+  text-transform: uppercase;
 }
 
 #video-screen #skip-intro i {
-  margin-right: 15px;
+  margin-right: 1.4vh;
+  color: #f47521;
+}
+
+/* The focus is on a control: Enter does not skip, so it dims. */
+#video-screen.on-controls #skip-intro {
+  border-color: rgba(255, 255, 255, 0.4);
+  opacity: 0.5;
 }
 
 #video-screen #video-error {
@@ -472,14 +489,15 @@
   top: 50%;
   transform: translate(-50%, -50%);
   max-width: 60%;
-  padding: 30px 40px;
-  background: rgba(0, 0, 0, 0.8);
-  border-radius: 10px;
+  padding: 3vh 4vh;
+  background: rgba(0, 0, 0, 0.85);
   color: #fff;
   font-size: 3vh;
   text-align: center;
   z-index: 4;
 }
+
+/* ---------- subtitles drawn by the app ---------- */
 
 #video-screen #videoplayer::cue {
   visibility: hidden;

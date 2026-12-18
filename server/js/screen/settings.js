@@ -18,7 +18,7 @@ window.settings = {
       title: "settings.groups.subtitles",
       items: ["subtitlerender", "subtitlesize", "subtitlebackground"],
     },
-    { title: "settings.groups.playback", items: ["videoquality"] },
+    { title: "settings.groups.playback", items: ["videoquality", "autoplay", "skipintro"] },
     { title: "settings.groups.account", items: ["mature"] },
     { title: "settings.groups.app", items: ["about"] },
   ],
@@ -108,6 +108,18 @@ window.settings = {
           apply: function (value, done) {
             session.storage.quality = value;
             session.update();
+            done(true);
+          },
+        };
+      case "autoplay":
+      case "skipintro":
+        var name = id === "autoplay" ? "autoNext" : "skipIntro";
+        return {
+          label: t(id === "autoplay" ? "menu.autoplay" : "menu.skip_intro"),
+          values: { on: t("yes"), off: t("no") },
+          active: video.playbackPref(name) ? "on" : "off",
+          apply: function (value, done) {
+            video.playbackPref(name, value === "on");
             done(true);
           },
         };
