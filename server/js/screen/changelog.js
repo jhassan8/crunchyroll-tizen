@@ -1,7 +1,7 @@
 window.changelog = {
   id: "changelog-modal",
   data: {
-    version: "v1.3.0",
+    version: "v1.3.1",
     changes: ["design", "player", "details", "browse", "lists"],
     contributors: [],
   },

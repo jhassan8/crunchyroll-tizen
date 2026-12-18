@@ -14,9 +14,11 @@
 }
 
 #changelog-modal .content {
-  width: 62vw;
-  max-height: 86vh;
-  padding: 4.5vh 3.5vw;
+  display: flex;
+  flex-direction: column;
+  width: 66vw;
+  max-height: 92vh;
+  padding: 4vh 3.5vw;
   border-radius: 12px;
   background: #141414;
   color: #fff;
@@ -28,27 +30,31 @@
   font-weight: bold;
 }
 
+/* The footer (OK) stays visible: the list gives up space if it must. */
 #changelog-modal .changes {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
   list-style: none;
-  margin: 3vh 0 0;
+  margin: 2.4vh 0 0;
   padding: 0;
 }
 
 #changelog-modal .changes li {
-  margin-bottom: 2.4vh;
+  margin-bottom: 1.8vh;
   padding-left: 1.6vw;
   border-left: 0.4vh solid #f47521;
 }
 
 #changelog-modal .change-title {
-  font-size: 2.8vh;
+  font-size: 2.6vh;
   font-weight: bold;
 }
 
 #changelog-modal .change-description {
-  margin-top: 0.6vh;
-  font-size: 2.4vh;
-  line-height: 1.35;
+  margin-top: 0.4vh;
+  font-size: 2.1vh;
+  line-height: 1.3;
   color: rgba(255, 255, 255, 0.7);
 }
 
@@ -61,7 +67,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 3vh;
+  margin-top: 2.4vh;
 }
 
 #changelog-modal .extra {
