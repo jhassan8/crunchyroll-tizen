@@ -509,21 +509,25 @@ window.languages = {
       github: "Report problems or follow the project: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Thanks to {names} for contributing to this version.",
       changes: {
-        subtitles: {
-          title: "Subtitles in every language",
-          description: "Dubbed episodes can show full subtitles in any language, not only English. Each language appears once, next to its signs-only and CC versions, and the player remembers your choice.",
-        },
-        subtitle_settings: {
-          title: "Subtitle settings",
-          description: "Choose in Settings whether subtitles come built into the video or drawn by the app, and the size and background of drawn subtitles.",
+        design: {
+          title: "A new look",
+          description: "Every screen was redesigned to be clearer and sharp at any resolution. Home follows the current Crunchyroll feed: featured title, continue watching, recommendations and simulcasts.",
         },
         player: {
-          title: "Player improvements",
-          description: "Subtitles no longer appear twice or over the controls, and move up while the controls are shown. The audio menu marks the language you are listening to.",
+          title: "Player",
+          description: "Thumbnails while seeking, skip intro, recap, credits and preview, playback speed and screen options, and the next episode at a glance.",
         },
-        fixes: {
-          title: "Fixes",
-          description: "“Continue” plays the right episode again, and the player explains when a video cannot be played.",
+        details: {
+          title: "Series details",
+          description: "Related titles, seasons and episodes in the audio of the series.",
+        },
+        browse: {
+          title: "Search and browse",
+          description: "Search with filters and popular titles, and simulcasts by season.",
+        },
+        lists: {
+          title: "My List and History",
+          description: "Remove titles from your history or clear it. Menu sections open instantly.",
         },
       },
     },
@@ -734,21 +738,25 @@ window.languages = {
       github: "Reporta problemas o sigue el proyecto: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Gracias a {names} por contribuir en esta versión.",
       changes: {
-        subtitles: {
-          title: "Subtítulos en todos los idiomas",
-          description: "Los episodios doblados pueden mostrar subtítulos completos en cualquier idioma, no solo en inglés. Cada idioma aparece una vez, junto a sus versiones de solo carteles y CC, y el reproductor recuerda tu elección.",
-        },
-        subtitle_settings: {
-          title: "Configuración de subtítulos",
-          description: "Elige en Configuración si los subtítulos vienen integrados en el video o dibujados por la app, y el tamaño y fondo de los dibujados.",
+        design: {
+          title: "Nuevo diseño",
+          description: "Todas las pantallas se rediseñaron para ser más claras y nítidas en cualquier resolución. El inicio sigue el feed actual de Crunchyroll: título destacado, seguir viendo, recomendaciones y simulcasts.",
         },
         player: {
-          title: "Mejoras del reproductor",
-          description: "Los subtítulos ya no aparecen duplicados ni por encima de los controles, y suben mientras se muestran los controles. El menú de audio marca el idioma que estás escuchando.",
+          title: "Reproductor",
+          description: "Miniaturas al adelantar, omitir intro, resumen, créditos y avance, velocidad y opciones de pantalla, y el siguiente episodio a mano.",
         },
-        fixes: {
-          title: "Correcciones",
-          description: "“Continuar” vuelve a reproducir el episodio correcto, y el reproductor avisa cuando un video no se puede reproducir.",
+        details: {
+          title: "Detalles de la serie",
+          description: "Títulos relacionados, temporadas y episodios en el audio de la serie.",
+        },
+        browse: {
+          title: "Buscar y explorar",
+          description: "Búsqueda con filtros y títulos populares, y simulcasts por temporada.",
+        },
+        lists: {
+          title: "Mi lista e historial",
+          description: "Quita títulos del historial o bórralo completo. Las secciones del menú abren al instante.",
         },
       },
     },

@@ -315,9 +315,7 @@ window.settings = {
       <div class="about">
         <div class="about-name">Crunchyroll</div>
         <div class="about-note">${Shelf.escape(t("unofficial"))}</div>
-        <div class="about-row"><span>${Shelf.escape(t("version"))}</span>${Shelf.escape(
-          session.storage.version || ""
-        )}</div>
+        <div class="about-row"><span>${Shelf.escape(t("version"))}</span>${Shelf.escape(changelog.data.version)}</div>
         <div class="about-row"><span>${Shelf.escape(t("source"))}</span>github.com/jhassan8/crunchyroll-tizen</div>
         <div class="about-row"><span>${Shelf.escape(t("contact"))}</span>github.com/jhassan8/crunchyroll-tizen/issues</div>
       </div>`;

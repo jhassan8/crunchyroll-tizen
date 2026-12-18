@@ -1,9 +1,9 @@
 window.changelog = {
   id: "changelog-modal",
   data: {
-    version: "v1.2.0",
-    changes: ["subtitles", "subtitle_settings", "player", "fixes"],
-    contributors: ["stationgithub"],
+    version: "v1.3.0",
+    changes: ["design", "player", "details", "browse", "lists"],
+    contributors: [],
   },
 
   init: function () {
@@ -21,13 +21,11 @@ window.changelog = {
         <div class="header">${translate.go("changelog.title", {
           version: changelog.data.version,
         })}</div>
-        <div class="body">
-          <ul class="changes">${changelog.getChanges()}</ul>
-          ${changelog.getThanks()}
-        </div>
+        <ul class="changes">${changelog.getChanges()}</ul>
+        ${changelog.getThanks()}
         <div class="footer">
           <div class="extra">${translate.go("changelog.github")}</div>
-          <a class="button ${login.id}-option">OK</a>
+          <div class="button">OK</div>
         </div>
       </div>`;
 
