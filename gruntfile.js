@@ -11,7 +11,7 @@ module.exports = function (grunt) {
           banner: "",
         },
         files: {
-          "dist/crunchyroll.min.css": ["**/server/css/**/*.css"],
+          "dist/crunchyroll.min.css": ["server/css/**/*.css"],
         },
       },
       online: {
