@@ -78,10 +78,11 @@ window.video = {
   },
 
   // Playback choices of the settings: autoNext (play the next episode when
-  // one ends, on by default) and skipIntro (off by default). With a value
-  // it is saved.
+  // one ends) and quickPause (one OK press pauses, instead of first only
+  // showing the controls), on by default, and skipIntro, off by default.
+  // With a value it is saved.
   playbackPref: function (name, value) {
-    var defaults = { autoNext: true, skipIntro: false };
+    var defaults = { autoNext: true, skipIntro: false, quickPause: true };
     var prefs = session.storage.playback || {};
     if (value === undefined) {
       return prefs[name] === undefined ? defaults[name] : prefs[name];
@@ -338,7 +339,10 @@ window.video = {
         } else if (video.next.status) {
           clearInterval(video.timers.next);
           video.playNext();
-        } else if (document.getElementById("osd").style.opacity == 1) {
+        } else if (
+          video.playbackPref("quickPause") ||
+          document.getElementById("osd").style.opacity == 1
+        ) {
           player.playPause();
         }
         break;

@@ -147,6 +147,7 @@ window.languages = {
         subtitle_background: "सबटाइटल का बैकग्राउंड",
         autoplay: "अगला एपिसोड चलाएँ",
         skip_intro: "इंट्रो और रीकैप अपने आप छोड़ें",
+        quick_pause: "एक बार OK दबाने पर पॉज़ करें",
       },
       subtitles: {
         render_hard: "उपलब्ध हो तो वीडियो में शामिल",
@@ -376,6 +377,7 @@ window.languages = {
         subtitle_background: "خلفية الترجمة",
         autoplay: "تشغيل الحلقة التالية",
         skip_intro: "تخطي المقدمة والملخص تلقائيًا",
+        quick_pause: "إيقاف مؤقت بضغطة واحدة على زر التحديد",
       },
       subtitles: {
         render_hard: "مدمجة في الفيديو إن توفّرت",
@@ -605,6 +607,7 @@ window.languages = {
         subtitle_background: "Fons dels subtítols",
         autoplay: "Reprodueix l'episodi següent",
         skip_intro: "Omet la intro i el resum automàticament",
+        quick_pause: "Posa en pausa amb una sola pulsació d'OK",
       },
       subtitles: {
         render_hard: "Integrats al vídeo si n'hi ha",
@@ -834,6 +837,7 @@ window.languages = {
         subtitle_background: "Untertitelhintergrund",
         autoplay: "Nächste Folge abspielen",
         skip_intro: "Intro und Rückblick automatisch überspringen",
+        quick_pause: "Mit einmal OK drücken pausieren",
       },
       subtitles: {
         render_hard: "Im Video eingebrannt, wenn verfügbar",
@@ -1063,6 +1067,7 @@ window.languages = {
         subtitle_background: "Subtitle background",
         autoplay: "Play the next episode",
         skip_intro: "Skip intro and recap automatically",
+        quick_pause: "Pause with a single OK press",
       },
       subtitles: {
         render_hard: "Built into the video when available",
@@ -1292,6 +1297,7 @@ window.languages = {
         subtitle_background: "Fondo de subtítulos",
         autoplay: "Reproducir el siguiente episodio",
         skip_intro: "Omitir intro y resumen automáticamente",
+        quick_pause: "Pausar con una sola pulsación de OK",
       },
       subtitles: {
         render_hard: "Integrados en el video si están disponibles",
@@ -1521,6 +1527,7 @@ window.languages = {
         subtitle_background: "Fond des sous-titres",
         autoplay: "Lire l'épisode suivant",
         skip_intro: "Passer l'intro et le récap automatiquement",
+        quick_pause: "Mettre en pause d'un seul appui sur OK",
       },
       subtitles: {
         render_hard: "Intégrés à la vidéo si disponibles",
@@ -1750,6 +1757,7 @@ window.languages = {
         subtitle_background: "Latar subtitle",
         autoplay: "Putar episode berikutnya",
         skip_intro: "Lewati intro dan rekap otomatis",
+        quick_pause: "Jeda dengan sekali tekan OK",
       },
       subtitles: {
         render_hard: "Tertanam di video jika tersedia",
@@ -1979,6 +1987,7 @@ window.languages = {
         subtitle_background: "Sfondo sottotitoli",
         autoplay: "Riproduci l'episodio successivo",
         skip_intro: "Salta intro e riassunto automaticamente",
+        quick_pause: "Metti in pausa con un solo tocco di OK",
       },
       subtitles: {
         render_hard: "Integrati nel video se disponibili",
@@ -2208,6 +2217,7 @@ window.languages = {
         subtitle_background: "Latar sari kata",
         autoplay: "Mainkan episod seterusnya",
         skip_intro: "Langkau intro dan imbasan secara automatik",
+        quick_pause: "Jeda dengan sekali tekan OK",
       },
       subtitles: {
         render_hard: "Terbenam dalam video jika ada",
@@ -2437,6 +2447,7 @@ window.languages = {
         subtitle_background: "Tło napisów",
         autoplay: "Odtwarzaj następny odcinek",
         skip_intro: "Automatycznie pomijaj intro i podsumowanie",
+        quick_pause: "Pauza po jednym naciśnięciu OK",
       },
       subtitles: {
         render_hard: "Wbudowane w wideo, jeśli są",
@@ -2666,6 +2677,7 @@ window.languages = {
         subtitle_background: "Fundo das legendas",
         autoplay: "Reproduzir o próximo episódio",
         skip_intro: "Pular abertura e resumo automaticamente",
+        quick_pause: "Pausar com um só toque no OK",
       },
       subtitles: {
         render_hard: "Embutidas no vídeo quando disponíveis",
@@ -2895,6 +2907,7 @@ window.languages = {
         subtitle_background: "Фон субтитров",
         autoplay: "Включать следующий эпизод",
         skip_intro: "Автоматически пропускать заставку и пересказ",
+        quick_pause: "Пауза одним нажатием OK",
       },
       subtitles: {
         render_hard: "Вшитые в видео, если есть",
@@ -3124,6 +3137,7 @@ window.languages = {
         subtitle_background: "พื้นหลังคำบรรยาย",
         autoplay: "เล่นตอนถัดไป",
         skip_intro: "ข้ามอินโทรและสรุปอัตโนมัติ",
+        quick_pause: "หยุดชั่วคราวด้วยการกด OK ครั้งเดียว",
       },
       subtitles: {
         render_hard: "ฝังในวิดีโอเมื่อมี",
@@ -3353,6 +3367,7 @@ window.languages = {
         subtitle_background: "Altyazı arka planı",
         autoplay: "Sonraki bölümü oynat",
         skip_intro: "Girişi ve özeti otomatik atla",
+        quick_pause: "OK tuşuna bir kez basınca duraklat",
       },
       subtitles: {
         render_hard: "Varsa videoya gömülü",
@@ -3582,6 +3597,7 @@ window.languages = {
         subtitle_background: "Nền phụ đề",
         autoplay: "Phát tập tiếp theo",
         skip_intro: "Tự động bỏ qua mở đầu và tóm tắt",
+        quick_pause: "Tạm dừng chỉ với một lần nhấn OK",
       },
       subtitles: {
         render_hard: "Gắn sẵn trong video nếu có",

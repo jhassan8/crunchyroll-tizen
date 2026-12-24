@@ -18,7 +18,10 @@ window.settings = {
       title: "settings.groups.subtitles",
       items: ["subtitlerender", "subtitlesize", "subtitlebackground"],
     },
-    { title: "settings.groups.playback", items: ["videoquality", "autoplay", "skipintro"] },
+    {
+      title: "settings.groups.playback",
+      items: ["videoquality", "autoplay", "skipintro", "quickpause"],
+    },
     { title: "settings.groups.account", items: ["mature"] },
     { title: "settings.groups.app", items: ["about"] },
   ],
@@ -36,6 +39,13 @@ window.settings = {
     subtitlerender: "render",
     subtitlesize: "size",
     subtitlebackground: "background",
+  },
+
+  // Yes or no options of the player: name in video.playbackPref and text.
+  playbackSettings: {
+    autoplay: ["autoNext", "autoplay"],
+    skipintro: ["skipIntro", "skip_intro"],
+    quickpause: ["quickPause", "quick_pause"],
   },
 
   /* ---------- the options ---------- */
@@ -113,9 +123,10 @@ window.settings = {
         };
       case "autoplay":
       case "skipintro":
-        var name = id === "autoplay" ? "autoNext" : "skipIntro";
+      case "quickpause":
+        var name = settings.playbackSettings[id][0];
         return {
-          label: t(id === "autoplay" ? "menu.autoplay" : "menu.skip_intro"),
+          label: t("menu." + settings.playbackSettings[id][1]),
           values: { on: t("yes"), off: t("no") },
           active: video.playbackPref(name) ? "on" : "off",
           apply: function (value, done) {
