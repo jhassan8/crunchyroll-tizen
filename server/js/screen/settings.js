@@ -20,7 +20,7 @@ window.settings = {
     },
     {
       title: "settings.groups.playback",
-      items: ["videoquality", "autoplay", "skipintro", "quickpause"],
+      items: ["videoquality", "autoplay", "skipintro", "quickpause", "returnhides"],
     },
     { title: "settings.groups.account", items: ["mature"] },
     { title: "settings.groups.app", items: ["about"] },
@@ -46,6 +46,7 @@ window.settings = {
     autoplay: ["autoNext", "autoplay"],
     skipintro: ["skipIntro", "skip_intro"],
     quickpause: ["quickPause", "quick_pause"],
+    returnhides: ["returnHides", "return_hides"],
   },
 
   /* ---------- the options ---------- */
@@ -124,6 +125,7 @@ window.settings = {
       case "autoplay":
       case "skipintro":
       case "quickpause":
+      case "returnhides":
         var name = settings.playbackSettings[id][0];
         return {
           label: t("menu." + settings.playbackSettings[id][1]),

@@ -148,6 +148,7 @@ window.languages = {
         autoplay: "अगला एपिसोड चलाएँ",
         skip_intro: "इंट्रो और रीकैप अपने आप छोड़ें",
         quick_pause: "एक बार OK दबाने पर पॉज़ करें",
+        return_hides: "बैक बटन बाहर जाने से पहले कंट्रोल छिपाता है",
       },
       subtitles: {
         render_hard: "उपलब्ध हो तो वीडियो में शामिल",
@@ -378,6 +379,7 @@ window.languages = {
         autoplay: "تشغيل الحلقة التالية",
         skip_intro: "تخطي المقدمة والملخص تلقائيًا",
         quick_pause: "إيقاف مؤقت بضغطة واحدة على زر التحديد",
+        return_hides: "زر الرجوع يخفي عناصر التحكم قبل الخروج",
       },
       subtitles: {
         render_hard: "مدمجة في الفيديو إن توفّرت",
@@ -608,6 +610,7 @@ window.languages = {
         autoplay: "Reprodueix l'episodi següent",
         skip_intro: "Omet la intro i el resum automàticament",
         quick_pause: "Posa en pausa amb una sola pulsació d'OK",
+        return_hides: "El botó Enrere amaga els controls abans de sortir",
       },
       subtitles: {
         render_hard: "Integrats al vídeo si n'hi ha",
@@ -838,6 +841,7 @@ window.languages = {
         autoplay: "Nächste Folge abspielen",
         skip_intro: "Intro und Rückblick automatisch überspringen",
         quick_pause: "Mit einmal OK drücken pausieren",
+        return_hides: "Zurück-Taste blendet zuerst die Steuerung aus",
       },
       subtitles: {
         render_hard: "Im Video eingebrannt, wenn verfügbar",
@@ -1068,6 +1072,7 @@ window.languages = {
         autoplay: "Play the next episode",
         skip_intro: "Skip intro and recap automatically",
         quick_pause: "Pause with a single OK press",
+        return_hides: "Back button hides the controls before leaving",
       },
       subtitles: {
         render_hard: "Built into the video when available",
@@ -1298,6 +1303,7 @@ window.languages = {
         autoplay: "Reproducir el siguiente episodio",
         skip_intro: "Omitir intro y resumen automáticamente",
         quick_pause: "Pausar con una sola pulsación de OK",
+        return_hides: "El botón Volver oculta los controles antes de salir",
       },
       subtitles: {
         render_hard: "Integrados en el video si están disponibles",
@@ -1528,6 +1534,7 @@ window.languages = {
         autoplay: "Lire l'épisode suivant",
         skip_intro: "Passer l'intro et le récap automatiquement",
         quick_pause: "Mettre en pause d'un seul appui sur OK",
+        return_hides: "La touche Retour masque les commandes avant de quitter",
       },
       subtitles: {
         render_hard: "Intégrés à la vidéo si disponibles",
@@ -1758,6 +1765,7 @@ window.languages = {
         autoplay: "Putar episode berikutnya",
         skip_intro: "Lewati intro dan rekap otomatis",
         quick_pause: "Jeda dengan sekali tekan OK",
+        return_hides: "Tombol Kembali menyembunyikan kontrol sebelum keluar",
       },
       subtitles: {
         render_hard: "Tertanam di video jika tersedia",
@@ -1988,6 +1996,7 @@ window.languages = {
         autoplay: "Riproduci l'episodio successivo",
         skip_intro: "Salta intro e riassunto automaticamente",
         quick_pause: "Metti in pausa con un solo tocco di OK",
+        return_hides: "Il tasto Indietro nasconde i comandi prima di uscire",
       },
       subtitles: {
         render_hard: "Integrati nel video se disponibili",
@@ -2218,6 +2227,7 @@ window.languages = {
         autoplay: "Mainkan episod seterusnya",
         skip_intro: "Langkau intro dan imbasan secara automatik",
         quick_pause: "Jeda dengan sekali tekan OK",
+        return_hides: "Butang Kembali menyembunyikan kawalan sebelum keluar",
       },
       subtitles: {
         render_hard: "Terbenam dalam video jika ada",
@@ -2448,6 +2458,7 @@ window.languages = {
         autoplay: "Odtwarzaj następny odcinek",
         skip_intro: "Automatycznie pomijaj intro i podsumowanie",
         quick_pause: "Pauza po jednym naciśnięciu OK",
+        return_hides: "Przycisk Wstecz ukrywa sterowanie przed wyjściem",
       },
       subtitles: {
         render_hard: "Wbudowane w wideo, jeśli są",
@@ -2678,6 +2689,7 @@ window.languages = {
         autoplay: "Reproduzir o próximo episódio",
         skip_intro: "Pular abertura e resumo automaticamente",
         quick_pause: "Pausar com um só toque no OK",
+        return_hides: "Botão Voltar esconde os controles antes de sair",
       },
       subtitles: {
         render_hard: "Embutidas no vídeo quando disponíveis",
@@ -2908,6 +2920,7 @@ window.languages = {
         autoplay: "Включать следующий эпизод",
         skip_intro: "Автоматически пропускать заставку и пересказ",
         quick_pause: "Пауза одним нажатием OK",
+        return_hides: "Кнопка «Назад» скрывает управление перед выходом",
       },
       subtitles: {
         render_hard: "Вшитые в видео, если есть",
@@ -3138,6 +3151,7 @@ window.languages = {
         autoplay: "เล่นตอนถัดไป",
         skip_intro: "ข้ามอินโทรและสรุปอัตโนมัติ",
         quick_pause: "หยุดชั่วคราวด้วยการกด OK ครั้งเดียว",
+        return_hides: "ปุ่มย้อนกลับซ่อนตัวควบคุมก่อนออก",
       },
       subtitles: {
         render_hard: "ฝังในวิดีโอเมื่อมี",
@@ -3368,6 +3382,7 @@ window.languages = {
         autoplay: "Sonraki bölümü oynat",
         skip_intro: "Girişi ve özeti otomatik atla",
         quick_pause: "OK tuşuna bir kez basınca duraklat",
+        return_hides: "Geri tuşu çıkmadan önce kontrolleri gizler",
       },
       subtitles: {
         render_hard: "Varsa videoya gömülü",
@@ -3598,6 +3613,7 @@ window.languages = {
         autoplay: "Phát tập tiếp theo",
         skip_intro: "Tự động bỏ qua mở đầu và tóm tắt",
         quick_pause: "Tạm dừng chỉ với một lần nhấn OK",
+        return_hides: "Nút Quay lại ẩn điều khiển trước khi thoát",
       },
       subtitles: {
         render_hard: "Gắn sẵn trong video nếu có",

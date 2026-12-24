@@ -313,6 +313,11 @@
   display: none;
 }
 
+/* Return cleared the picture: the pause sign comes back with the next key. */
+#video-screen.clean .icon-status.pause {
+  visibility: hidden;
+}
+
 #video-screen .icon-status.forward .icon,
 #video-screen .icon-status.rewind .icon {
   display: flex;
