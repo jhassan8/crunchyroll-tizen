@@ -1,9 +1,9 @@
 window.changelog = {
   id: "changelog-modal",
   data: {
-    version: "v1.3.1",
-    changes: ["design", "player", "details", "browse", "lists"],
-    contributors: [],
+    version: "v1.3.2",
+    changes: ["pause", "back", "about"],
+    contributors: ["Tainan404"],
   },
 
   init: function () {

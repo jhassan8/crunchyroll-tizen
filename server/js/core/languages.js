@@ -176,6 +176,8 @@ window.languages = {
         version: "वर्शन",
         source: "सोर्स कोड",
         contact: "संपर्क",
+        offline: "ऑफ़लाइन, मैन्युअल अपडेट",
+        online: "ऑनलाइन, अपने आप अपडेट",
       },
     },
     lists: {
@@ -207,25 +209,17 @@ window.languages = {
       github: "समस्याएँ बताएँ या प्रोजेक्ट फ़ॉलो करें: github.com/jhassan8/crunchyroll-tizen",
       thanks: "इस वर्शन में योगदान के लिए {names} का धन्यवाद।",
       changes: {
-        design: {
-          title: "नया रूप",
-          description: "हर स्क्रीन को नए सिरे से डिज़ाइन किया गया है, ताकि वह हर रेज़ोल्यूशन पर ज़्यादा साफ़ और स्पष्ट दिखे। होम अब Crunchyroll की मौजूदा फ़ीड दिखाता है: मुख्य टाइटल, देखना जारी रखें, सुझाव और सिमुलकास्ट।",
+        pause: {
+          title: "एक बार दबाकर पॉज़",
+          description: "कंट्रोल छिपे हों तो OK एक बार दबाने पर वीडियो पॉज़ होता है और कंट्रोल दिखते हैं।",
         },
-        player: {
-          title: "प्लेयर",
-          description: "आगे-पीछे करते समय थंबनेल, इंट्रो, रीकैप, क्रेडिट और प्रीव्यू छोड़ना, प्लेबैक स्पीड, स्क्रीन विकल्प और अगला एपिसोड एक नज़र में।",
+        back: {
+          title: "साफ़ तस्वीर",
+          description: "बैक बटन पहले कंट्रोल और पॉज़ का निशान छिपाता है, ताकि पॉज़ में पूरी तस्वीर दिखे; दूसरी बार दबाने पर प्लेयर बंद होता है। दोनों विकल्प सेटिंग्स > प्लेबैक में बंद किए जा सकते हैं।",
         },
-        details: {
-          title: "सीरीज़ की जानकारी",
-          description: "मिलते-जुलते टाइटल, सीज़न और सीरीज़ की ऑडियो भाषा में एपिसोड।",
-        },
-        browse: {
-          title: "खोजें और ब्राउज़ करें",
-          description: "फ़िल्टर और लोकप्रिय टाइटल के साथ खोज, और सीज़न के हिसाब से सिमुलकास्ट।",
-        },
-        lists: {
-          title: "मेरी सूची और इतिहास",
-          description: "इतिहास से टाइटल हटाएँ या उसे साफ़ करें। मेन्यू के सेक्शन तुरंत खुलते हैं।",
+        about: {
+          title: "ऐप के बारे में",
+          description: "इंस्टॉल किया गया वर्शन दिखाता है, और यह भी कि यह ऑनलाइन वर्शन है जो अपने आप अपडेट होता है, या ऑफ़लाइन।",
         },
       },
     },
@@ -407,6 +401,8 @@ window.languages = {
         version: "الإصدار",
         source: "الشيفرة المصدرية",
         contact: "التواصل",
+        offline: "غير متصلة، تحديث يدوي",
+        online: "متصلة، تحديث تلقائي",
       },
     },
     lists: {
@@ -438,25 +434,17 @@ window.languages = {
       github: "أبلغ عن المشكلات أو تابع المشروع: github.com/jhassan8/crunchyroll-tizen",
       thanks: "شكرًا لـ {names} على المساهمة في هذا الإصدار.",
       changes: {
-        design: {
-          title: "مظهر جديد",
-          description: "أُعيد تصميم كل الشاشات لتكون أوضح وأكثر حدة بأي دقة. تتبع الصفحة الرئيسية خلاصة Crunchyroll الحالية: العنوان المميز، متابعة المشاهدة، التوصيات والسيمولكاست.",
+        pause: {
+          title: "إيقاف مؤقت بضغطة واحدة",
+          description: "عندما تكون عناصر التحكم مخفية، تكفي ضغطة واحدة على زر التحديد لإيقاف الفيديو مؤقتًا وإظهارها.",
         },
-        player: {
-          title: "المشغّل",
-          description: "صور مصغّرة أثناء التقديم، تخطي المقدمة والملخص وشارة النهاية والمعاينة، سرعة التشغيل، خيارات الشاشة والحلقة التالية في متناول يدك.",
+        back: {
+          title: "صورة واضحة",
+          description: "زر الرجوع يخفي أولًا عناصر التحكم وعلامة الإيقاف المؤقت لترى الصورة كاملة، والضغطة الثانية تغلق المشغل. يمكنك إيقاف الخيارين من الإعدادات > التشغيل.",
         },
-        details: {
-          title: "تفاصيل المسلسل",
-          description: "عناوين ذات صلة، ومواسم وحلقات بلغة صوت المسلسل.",
-        },
-        browse: {
-          title: "البحث والتصفح",
-          description: "بحث بالفلاتر والعناوين الأكثر شعبية، وسيمولكاست حسب الموسم.",
-        },
-        lists: {
-          title: "قائمتي والسجل",
-          description: "أزل العناوين من السجل أو امسحه. تُفتح أقسام القائمة فورًا.",
+        about: {
+          title: "حول",
+          description: "يعرض الإصدار المثبت وما إذا كان النسخة المتصلة التي تتحدث تلقائيًا أو النسخة غير المتصلة.",
         },
       },
     },
@@ -638,6 +626,8 @@ window.languages = {
         version: "Versió",
         source: "Codi font",
         contact: "Contacte",
+        offline: "fora de línia, actualització manual",
+        online: "en línia, actualització automàtica",
       },
     },
     lists: {
@@ -669,25 +659,17 @@ window.languages = {
       github: "Informa de problemes o segueix el projecte: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Gràcies a {names} per contribuir en aquesta versió.",
       changes: {
-        design: {
-          title: "Disseny nou",
-          description: "Totes les pantalles s'han redissenyat per ser més clares i nítides a qualsevol resolució. L'inici segueix el feed actual de Crunchyroll: títol destacat, continua mirant, recomanacions i simulcasts.",
+        pause: {
+          title: "Pausa amb una sola pulsació",
+          description: "Amb els controls amagats, una sola pulsació d'OK posa en pausa i els mostra.",
         },
-        player: {
-          title: "Reproductor",
-          description: "Miniatures en avançar, omet la intro, el resum, els crèdits i l'avançament, velocitat de reproducció, opcions de pantalla i l'episodi següent a mà.",
+        back: {
+          title: "La imatge neta",
+          description: "El botó Enrere primer amaga els controls i el senyal de pausa, per veure la imatge sencera, i una segona pulsació surt del reproductor. Pots desactivar totes dues opcions a Configuració > Reproducció.",
         },
-        details: {
-          title: "Detalls de la sèrie",
-          description: "Títols relacionats, temporades i episodis en l'àudio de la sèrie.",
-        },
-        browse: {
-          title: "Cerca i explora",
-          description: "Cerca amb filtres i títols populars, i simulcasts per temporada.",
-        },
-        lists: {
-          title: "La meva llista i historial",
-          description: "Treu títols de l'historial o esborra'l. Les seccions del menú s'obren a l'instant.",
+        about: {
+          title: "Sobre",
+          description: "Mostra la versió instal·lada i si és la versió en línia, que s'actualitza sola, o la versió fora de línia.",
         },
       },
     },
@@ -869,6 +851,8 @@ window.languages = {
         version: "Version",
         source: "Quellcode",
         contact: "Kontakt",
+        offline: "offline, manuelle Updates",
+        online: "online, automatische Updates",
       },
     },
     lists: {
@@ -900,25 +884,17 @@ window.languages = {
       github: "Probleme melden oder dem Projekt folgen: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Danke an {names} für die Mitarbeit an dieser Version.",
       changes: {
-        design: {
-          title: "Neues Design",
-          description: "Alle Bildschirme wurden überarbeitet: klarer und scharf in jeder Auflösung. Die Startseite folgt dem aktuellen Crunchyroll-Feed: Top-Titel, Weiterschauen, Empfehlungen und Simulcasts.",
+        pause: {
+          title: "Pause mit einem Druck",
+          description: "Bei ausgeblendeter Steuerung pausiert ein einziger Druck auf OK und zeigt sie an.",
         },
-        player: {
-          title: "Player",
-          description: "Vorschaubilder beim Spulen, Intro, Rückblick, Abspann und Vorschau überspringen, Wiedergabetempo, Bildschirmoptionen und die nächste Folge auf einen Blick.",
+        back: {
+          title: "Freies Bild",
+          description: "Die Zurück-Taste blendet zuerst die Steuerung und das Pausezeichen aus, damit du das ganze Bild siehst; ein zweiter Druck verlässt den Player. Beide Optionen lassen sich unter Einstellungen > Wiedergabe abschalten.",
         },
-        details: {
-          title: "Seriendetails",
-          description: "Ähnliche Titel, Staffeln und Folgen in der Sprache der Serie.",
-        },
-        browse: {
-          title: "Suchen und Entdecken",
-          description: "Suche mit Filtern und beliebten Titeln, und Simulcasts nach Season.",
-        },
-        lists: {
-          title: "Meine Liste und Verlauf",
-          description: "Entferne Titel aus dem Verlauf oder lösche ihn. Menübereiche öffnen sich sofort.",
+        about: {
+          title: "Info",
+          description: "Zeigt die installierte Version und ob es die Online-Version ist, die sich selbst aktualisiert, oder die Offline-Version.",
         },
       },
     },
@@ -1100,6 +1076,8 @@ window.languages = {
         version: "Version",
         source: "Source code",
         contact: "Contact",
+        offline: "offline, manual updates",
+        online: "online, automatic updates",
       },
     },
     lists: {
@@ -1131,25 +1109,17 @@ window.languages = {
       github: "Report problems or follow the project: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Thanks to {names} for contributing to this version.",
       changes: {
-        design: {
-          title: "A new look",
-          description: "Every screen was redesigned to be clearer and sharp at any resolution. Home follows the current Crunchyroll feed: featured title, continue watching, recommendations and simulcasts.",
+        pause: {
+          title: "Pause with one press",
+          description: "With the controls hidden, a single OK press pauses and shows them.",
         },
-        player: {
-          title: "Player",
-          description: "Thumbnails while seeking, skip intro, recap, credits and preview, playback speed and screen options, and the next episode at a glance.",
+        back: {
+          title: "A clear picture",
+          description: "Back first hides the controls and the pause sign, so you can see the whole picture, and a second press leaves the player. You can turn off both options in Settings > Playback.",
         },
-        details: {
-          title: "Series details",
-          description: "Related titles, seasons and episodes in the audio of the series.",
-        },
-        browse: {
-          title: "Search and browse",
-          description: "Search with filters and popular titles, and simulcasts by season.",
-        },
-        lists: {
-          title: "My List and History",
-          description: "Remove titles from your history or clear it. Menu sections open instantly.",
+        about: {
+          title: "About",
+          description: "Shows the installed version and whether it is the online version, which updates itself, or the offline one.",
         },
       },
     },
@@ -1331,6 +1301,8 @@ window.languages = {
         version: "Versión",
         source: "Código fuente",
         contact: "Contacto",
+        offline: "offline, actualización manual",
+        online: "online, actualización automática",
       },
     },
     lists: {
@@ -1362,25 +1334,17 @@ window.languages = {
       github: "Reporta problemas o sigue el proyecto: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Gracias a {names} por contribuir en esta versión.",
       changes: {
-        design: {
-          title: "Nuevo diseño",
-          description: "Todas las pantallas se rediseñaron para ser más claras y nítidas en cualquier resolución. El inicio sigue el feed actual de Crunchyroll: título destacado, seguir viendo, recomendaciones y simulcasts.",
+        pause: {
+          title: "Pausa con una sola pulsación",
+          description: "Con los controles ocultos, una sola pulsación de OK pausa y los muestra.",
         },
-        player: {
-          title: "Reproductor",
-          description: "Miniaturas al adelantar, omitir intro, resumen, créditos y avance, velocidad y opciones de pantalla, y el siguiente episodio a mano.",
+        back: {
+          title: "La imagen limpia",
+          description: "El botón Volver primero oculta los controles y el ícono de pausa, para ver la imagen completa, y una segunda pulsación sale del reproductor. Puedes desactivar ambas opciones en Configuración > Reproducción.",
         },
-        details: {
-          title: "Detalles de la serie",
-          description: "Títulos relacionados, temporadas y episodios en el audio de la serie.",
-        },
-        browse: {
-          title: "Buscar y explorar",
-          description: "Búsqueda con filtros y títulos populares, y simulcasts por temporada.",
-        },
-        lists: {
-          title: "Mi lista e historial",
-          description: "Quita títulos del historial o bórralo completo. Las secciones del menú abren al instante.",
+        about: {
+          title: "Acerca de",
+          description: "Muestra la versión instalada y si es la versión online, que se actualiza sola, o la versión offline.",
         },
       },
     },
@@ -1562,6 +1526,8 @@ window.languages = {
         version: "Version",
         source: "Code source",
         contact: "Contact",
+        offline: "hors ligne, mises à jour manuelles",
+        online: "en ligne, mises à jour automatiques",
       },
     },
     lists: {
@@ -1593,25 +1559,17 @@ window.languages = {
       github: "Signalez un problème ou suivez le projet : github.com/jhassan8/crunchyroll-tizen",
       thanks: "Merci à {names} d'avoir contribué à cette version.",
       changes: {
-        design: {
-          title: "Nouveau look",
-          description: "Tous les écrans ont été repensés pour être plus clairs et nets à toute résolution. L'accueil suit le flux actuel de Crunchyroll : titre à la une, reprendre la lecture, recommandations et simulcasts.",
+        pause: {
+          title: "Pause d'un seul appui",
+          description: "Commandes masquées, un seul appui sur OK met en pause et les affiche.",
         },
-        player: {
-          title: "Lecteur",
-          description: "Miniatures pendant l'avance rapide, passer l'intro, le récap, le générique et l'aperçu, vitesse de lecture, options d'écran et l'épisode suivant en un coup d'œil.",
+        back: {
+          title: "Une image dégagée",
+          description: "La touche Retour masque d'abord les commandes et le signe de pause, pour voir toute l'image, et un second appui quitte le lecteur. Les deux options se désactivent dans Paramètres > Lecture.",
         },
-        details: {
-          title: "Détails de la série",
-          description: "Titres similaires, saisons et épisodes dans l'audio de la série.",
-        },
-        browse: {
-          title: "Recherche et exploration",
-          description: "Recherche avec filtres et titres populaires, et simulcasts par saison.",
-        },
-        lists: {
-          title: "Ma liste et historique",
-          description: "Retirez des titres de l'historique ou effacez-le. Les sections du menu s'ouvrent instantanément.",
+        about: {
+          title: "À propos",
+          description: "Affiche la version installée et indique s'il s'agit de la version en ligne, qui se met à jour seule, ou de la version hors ligne.",
         },
       },
     },
@@ -1793,6 +1751,8 @@ window.languages = {
         version: "Versi",
         source: "Kode sumber",
         contact: "Kontak",
+        offline: "offline, pembaruan manual",
+        online: "online, pembaruan otomatis",
       },
     },
     lists: {
@@ -1824,25 +1784,17 @@ window.languages = {
       github: "Laporkan masalah atau ikuti proyeknya: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Terima kasih kepada {names} atas kontribusinya di versi ini.",
       changes: {
-        design: {
-          title: "Tampilan baru",
-          description: "Semua layar didesain ulang agar lebih jelas dan tajam di resolusi apa pun. Beranda mengikuti feed Crunchyroll terkini: judul unggulan, lanjutkan menonton, rekomendasi, dan simulcast.",
+        pause: {
+          title: "Jeda dengan sekali tekan",
+          description: "Saat kontrol tersembunyi, sekali tekan OK menjeda video dan menampilkannya.",
         },
-        player: {
-          title: "Pemutar",
-          description: "Gambar mini saat menggulir, lewati intro, rekap, kredit, dan cuplikan, kecepatan putar, opsi layar, dan episode berikutnya dalam sekejap.",
+        back: {
+          title: "Gambar bersih",
+          description: "Tombol Kembali lebih dulu menyembunyikan kontrol dan tanda jeda agar gambar terlihat utuh, dan tekan kedua kali untuk keluar dari pemutar. Kedua opsi bisa dimatikan di Pengaturan > Pemutaran.",
         },
-        details: {
-          title: "Detail serial",
-          description: "Judul terkait, musim, dan episode dalam audio serial.",
-        },
-        browse: {
-          title: "Cari dan jelajahi",
-          description: "Pencarian dengan filter dan judul populer, serta simulcast per musim.",
-        },
-        lists: {
-          title: "Daftar Saya dan Riwayat",
-          description: "Hapus judul dari riwayat atau bersihkan semuanya. Bagian menu terbuka seketika.",
+        about: {
+          title: "Tentang",
+          description: "Menampilkan versi yang terpasang dan apakah itu versi online yang diperbarui otomatis atau versi offline.",
         },
       },
     },
@@ -2024,6 +1976,8 @@ window.languages = {
         version: "Versione",
         source: "Codice sorgente",
         contact: "Contatti",
+        offline: "offline, aggiornamenti manuali",
+        online: "online, aggiornamenti automatici",
       },
     },
     lists: {
@@ -2055,25 +2009,17 @@ window.languages = {
       github: "Segnala problemi o segui il progetto: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Grazie a {names} per aver contribuito a questa versione.",
       changes: {
-        design: {
-          title: "Un nuovo look",
-          description: "Tutte le schermate sono state ridisegnate: più chiare e nitide a qualsiasi risoluzione. La home segue il feed attuale di Crunchyroll: titolo in evidenza, continua a guardare, consigli e simulcast.",
+        pause: {
+          title: "Pausa con un solo tocco",
+          description: "Con i comandi nascosti, un solo tocco di OK mette in pausa e li mostra.",
         },
-        player: {
-          title: "Lettore",
-          description: "Anteprime durante l'avanzamento, salta intro, riassunto, titoli di coda e anteprima, velocità di riproduzione, opzioni dello schermo e l'episodio successivo a portata di mano.",
+        back: {
+          title: "Immagine pulita",
+          description: "Il tasto Indietro nasconde prima i comandi e il segno di pausa, per vedere tutta l'immagine, e un secondo tocco esce dal lettore. Puoi disattivare entrambe le opzioni in Impostazioni > Riproduzione.",
         },
-        details: {
-          title: "Dettagli della serie",
-          description: "Titoli correlati, stagioni ed episodi nell'audio della serie.",
-        },
-        browse: {
-          title: "Cerca ed esplora",
-          description: "Ricerca con filtri e titoli popolari, e simulcast per stagione.",
-        },
-        lists: {
-          title: "La mia lista e cronologia",
-          description: "Rimuovi titoli dalla cronologia o cancellala. Le sezioni del menu si aprono all'istante.",
+        about: {
+          title: "Info",
+          description: "Mostra la versione installata e se è la versione online, che si aggiorna da sola, o quella offline.",
         },
       },
     },
@@ -2255,6 +2201,8 @@ window.languages = {
         version: "Versi",
         source: "Kod sumber",
         contact: "Hubungi",
+        offline: "luar talian, kemas kini manual",
+        online: "dalam talian, kemas kini automatik",
       },
     },
     lists: {
@@ -2286,25 +2234,17 @@ window.languages = {
       github: "Laporkan masalah atau ikuti projek: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Terima kasih kepada {names} kerana menyumbang kepada versi ini.",
       changes: {
-        design: {
-          title: "Rupa baharu",
-          description: "Semua skrin direka semula supaya lebih jelas dan tajam pada sebarang resolusi. Laman utama mengikut suapan Crunchyroll semasa: tajuk pilihan, teruskan menonton, cadangan dan simulcast.",
+        pause: {
+          title: "Jeda dengan sekali tekan",
+          description: "Apabila kawalan tersembunyi, sekali tekan OK menjeda video dan memaparkannya.",
         },
-        player: {
-          title: "Pemain",
-          description: "Lakaran kecil semasa menganjak, langkau intro, imbasan, kredit dan pratonton, kelajuan main, pilihan skrin dan episod seterusnya sekali imbas.",
+        back: {
+          title: "Gambar yang jelas",
+          description: "Butang Kembali terlebih dahulu menyembunyikan kawalan dan tanda jeda supaya seluruh gambar kelihatan, dan tekan kali kedua untuk keluar dari pemain. Kedua-dua pilihan boleh dimatikan dalam Tetapan > Main balik.",
         },
-        details: {
-          title: "Butiran siri",
-          description: "Tajuk berkaitan, musim dan episod dalam audio siri.",
-        },
-        browse: {
-          title: "Cari dan jelajah",
-          description: "Carian dengan penapis dan tajuk popular, serta simulcast mengikut musim.",
-        },
-        lists: {
-          title: "Senarai Saya dan Sejarah",
-          description: "Alih keluar tajuk daripada sejarah atau kosongkannya. Bahagian menu dibuka serta-merta.",
+        about: {
+          title: "Perihal",
+          description: "Memaparkan versi yang dipasang dan sama ada ia versi dalam talian yang dikemas kini sendiri atau versi luar talian.",
         },
       },
     },
@@ -2486,6 +2426,8 @@ window.languages = {
         version: "Wersja",
         source: "Kod źródłowy",
         contact: "Kontakt",
+        offline: "offline, ręczne aktualizacje",
+        online: "online, automatyczne aktualizacje",
       },
     },
     lists: {
@@ -2517,25 +2459,17 @@ window.languages = {
       github: "Zgłaszaj problemy lub śledź projekt: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Dziękujemy {names} za wkład w tę wersję.",
       changes: {
-        design: {
-          title: "Nowy wygląd",
-          description: "Wszystkie ekrany zostały przeprojektowane: są czytelniejsze i ostre w każdej rozdzielczości. Strona główna podąża za aktualnym feedem Crunchyroll: wyróżniony tytuł, oglądaj dalej, rekomendacje i simulcasty.",
+        pause: {
+          title: "Pauza jednym naciśnięciem",
+          description: "Gdy sterowanie jest ukryte, jedno naciśnięcie OK wstrzymuje odtwarzanie i je pokazuje.",
         },
-        player: {
-          title: "Odtwarzacz",
-          description: "Miniatury podczas przewijania, pomijanie intro, podsumowania, napisów końcowych i zapowiedzi, prędkość odtwarzania, opcje ekranu i następny odcinek pod ręką.",
+        back: {
+          title: "Czysty obraz",
+          description: "Przycisk Wstecz najpierw ukrywa sterowanie i znak pauzy, aby widzieć cały obraz, a drugie naciśnięcie zamyka odtwarzacz. Obie opcje można wyłączyć w Ustawienia > Odtwarzanie.",
         },
-        details: {
-          title: "Szczegóły serialu",
-          description: "Powiązane tytuły, sezony i odcinki w wersji językowej serialu.",
-        },
-        browse: {
-          title: "Szukaj i przeglądaj",
-          description: "Wyszukiwanie z filtrami i popularnymi tytułami oraz simulcasty według sezonu.",
-        },
-        lists: {
-          title: "Moja lista i historia",
-          description: "Usuwaj tytuły z historii lub wyczyść ją. Sekcje menu otwierają się od razu.",
+        about: {
+          title: "Informacje",
+          description: "Pokazuje zainstalowaną wersję i to, czy jest to wersja online, która aktualizuje się sama, czy wersja offline.",
         },
       },
     },
@@ -2717,6 +2651,8 @@ window.languages = {
         version: "Versão",
         source: "Código-fonte",
         contact: "Contato",
+        offline: "offline, atualização manual",
+        online: "online, atualização automática",
       },
     },
     lists: {
@@ -2748,25 +2684,17 @@ window.languages = {
       github: "Informe problemas ou acompanhe o projeto: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Obrigado a {names} por contribuir com esta versão.",
       changes: {
-        design: {
-          title: "Visual novo",
-          description: "Todas as telas foram redesenhadas para ficarem mais claras e nítidas em qualquer resolução. O início segue o feed atual do Crunchyroll: título em destaque, continuar assistindo, recomendações e simulcasts.",
+        pause: {
+          title: "Pausa com um só toque",
+          description: "Com os controles ocultos, um só toque no OK pausa e os mostra.",
         },
-        player: {
-          title: "Player",
-          description: "Miniaturas ao avançar, pular abertura, resumo, créditos e prévia, velocidade de reprodução, opções de tela e o próximo episódio à mão.",
+        back: {
+          title: "Imagem limpa",
+          description: "O botão Voltar primeiro esconde os controles e o sinal de pausa, para ver a imagem inteira, e um segundo toque sai do player. Você pode desativar as duas opções em Configurações > Reprodução.",
         },
-        details: {
-          title: "Detalhes da série",
-          description: "Títulos relacionados, temporadas e episódios no áudio da série.",
-        },
-        browse: {
-          title: "Buscar e navegar",
-          description: "Busca com filtros e títulos populares, e simulcasts por temporada.",
-        },
-        lists: {
-          title: "Minha lista e histórico",
-          description: "Remova títulos do histórico ou apague-o. As seções do menu abrem na hora.",
+        about: {
+          title: "Sobre",
+          description: "Mostra a versão instalada e se é a versão online, que se atualiza sozinha, ou a versão offline.",
         },
       },
     },
@@ -2948,6 +2876,8 @@ window.languages = {
         version: "Версия",
         source: "Исходный код",
         contact: "Контакты",
+        offline: "офлайн, обновление вручную",
+        online: "онлайн, автоматическое обновление",
       },
     },
     lists: {
@@ -2979,25 +2909,17 @@ window.languages = {
       github: "Сообщайте о проблемах или следите за проектом: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Спасибо {names} за вклад в эту версию.",
       changes: {
-        design: {
-          title: "Новый облик",
-          description: "Все экраны переработаны: они стали понятнее и чёткими при любом разрешении. Главная следует текущей ленте Crunchyroll: главный тайтл, продолжить просмотр, рекомендации и симулкасты.",
+        pause: {
+          title: "Пауза одним нажатием",
+          description: "Когда управление скрыто, одно нажатие OK ставит видео на паузу и показывает его.",
         },
-        player: {
-          title: "Плеер",
-          description: "Миниатюры при перемотке, пропуск заставки, пересказа, титров и анонса, скорость воспроизведения, настройки экрана и следующий эпизод под рукой.",
+        back: {
+          title: "Чистое изображение",
+          description: "Кнопка «Назад» сначала скрывает управление и значок паузы, чтобы видеть всё изображение, а второе нажатие закрывает плеер. Обе функции можно отключить в Настройки > Воспроизведение.",
         },
-        details: {
-          title: "О сериале",
-          description: "Похожие тайтлы, сезоны и эпизоды в озвучке сериала.",
-        },
-        browse: {
-          title: "Поиск и обзор",
-          description: "Поиск с фильтрами и популярными тайтлами, симулкасты по сезонам.",
-        },
-        lists: {
-          title: "Мой список и история",
-          description: "Удаляйте тайтлы из истории или очищайте её. Разделы меню открываются мгновенно.",
+        about: {
+          title: "О приложении",
+          description: "Показывает установленную версию и то, онлайн-версия это, которая обновляется сама, или офлайн-версия.",
         },
       },
     },
@@ -3179,6 +3101,8 @@ window.languages = {
         version: "เวอร์ชัน",
         source: "ซอร์สโค้ด",
         contact: "ติดต่อ",
+        offline: "ออฟไลน์ อัปเดตด้วยตนเอง",
+        online: "ออนไลน์ อัปเดตอัตโนมัติ",
       },
     },
     lists: {
@@ -3210,25 +3134,17 @@ window.languages = {
       github: "แจ้งปัญหาหรือติดตามโปรเจกต์: github.com/jhassan8/crunchyroll-tizen",
       thanks: "ขอบคุณ {names} ที่ช่วยพัฒนาเวอร์ชันนี้",
       changes: {
-        design: {
-          title: "โฉมใหม่",
-          description: "ทุกหน้าจอได้รับการออกแบบใหม่ให้ชัดเจนและคมชัดในทุกความละเอียด หน้าหลักแสดงตามฟีดปัจจุบันของ Crunchyroll: เรื่องเด่น ดูต่อ เรื่องแนะนำ และซิมัลคาสต์",
+        pause: {
+          title: "หยุดชั่วคราวด้วยการกดครั้งเดียว",
+          description: "เมื่อตัวควบคุมซ่อนอยู่ กด OK ครั้งเดียวจะหยุดวิดีโอชั่วคราวและแสดงตัวควบคุม",
         },
-        player: {
-          title: "เครื่องเล่น",
-          description: "ภาพตัวอย่างขณะเลื่อน ข้ามอินโทร สรุป เครดิต และตัวอย่าง ความเร็วในการเล่น ตัวเลือกหน้าจอ และตอนถัดไปในทันที",
+        back: {
+          title: "ภาพที่สะอาดตา",
+          description: "ปุ่มย้อนกลับจะซ่อนตัวควบคุมและเครื่องหมายหยุดชั่วคราวก่อน เพื่อให้เห็นภาพทั้งหมด และกดครั้งที่สองเพื่อออกจากเครื่องเล่น ปิดทั้งสองตัวเลือกได้ที่ ตั้งค่า > การเล่น",
         },
-        details: {
-          title: "รายละเอียดซีรีส์",
-          description: "เรื่องที่เกี่ยวข้อง ซีซั่น และตอนต่างๆ ตามเสียงของซีรีส์",
-        },
-        browse: {
-          title: "ค้นหาและเรียกดู",
-          description: "ค้นหาพร้อมตัวกรองและเรื่องยอดนิยม และซิมัลคาสต์ตามซีซั่น",
-        },
-        lists: {
-          title: "รายการของฉันและประวัติ",
-          description: "นำเรื่องออกจากประวัติหรือล้างทั้งหมด ส่วนต่างๆ ของเมนูเปิดได้ทันที",
+        about: {
+          title: "เกี่ยวกับ",
+          description: "แสดงเวอร์ชันที่ติดตั้ง และบอกว่าเป็นเวอร์ชันออนไลน์ที่อัปเดตเอง หรือเวอร์ชันออฟไลน์",
         },
       },
     },
@@ -3410,6 +3326,8 @@ window.languages = {
         version: "Sürüm",
         source: "Kaynak kodu",
         contact: "İletişim",
+        offline: "çevrimdışı, elle güncelleme",
+        online: "çevrimiçi, otomatik güncelleme",
       },
     },
     lists: {
@@ -3441,25 +3359,17 @@ window.languages = {
       github: "Sorun bildir veya projeyi takip et: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Bu sürüme katkıları için {names} kullanıcısına teşekkürler.",
       changes: {
-        design: {
-          title: "Yeni görünüm",
-          description: "Tüm ekranlar her çözünürlükte daha net ve anlaşılır olacak şekilde yeniden tasarlandı. Ana sayfa güncel Crunchyroll akışını izler: öne çıkan yapım, izlemeye devam et, öneriler ve simulcast'ler.",
+        pause: {
+          title: "Tek basışla duraklatma",
+          description: "Kontroller gizliyken OK tuşuna bir kez basmak videoyu duraklatır ve kontrolleri gösterir.",
         },
-        player: {
-          title: "Oynatıcı",
-          description: "İleri sararken küçük resimler; giriş, özet, jenerik ve fragmanı atlama; oynatma hızı, ekran seçenekleri ve sıradaki bölüm elinin altında.",
+        back: {
+          title: "Temiz görüntü",
+          description: "Geri tuşu önce kontrolleri ve duraklatma işaretini gizler, böylece görüntünün tamamını görürsün; ikinci basış oynatıcıdan çıkar. İki seçeneği de Ayarlar > Oynatma bölümünden kapatabilirsin.",
         },
-        details: {
-          title: "Dizi ayrıntıları",
-          description: "Benzer yapımlar, sezonlar ve dizinin ses dilindeki bölümler.",
-        },
-        browse: {
-          title: "Ara ve keşfet",
-          description: "Filtreli arama ve popüler yapımlar, sezonlara göre simulcast'ler.",
-        },
-        lists: {
-          title: "Listem ve geçmiş",
-          description: "Geçmişten yapım kaldır veya tümünü temizle. Menü bölümleri anında açılır.",
+        about: {
+          title: "Hakkında",
+          description: "Yüklü sürümü ve bunun kendini güncelleyen çevrimiçi sürüm mü yoksa çevrimdışı sürüm mü olduğunu gösterir.",
         },
       },
     },
@@ -3641,6 +3551,8 @@ window.languages = {
         version: "Phiên bản",
         source: "Mã nguồn",
         contact: "Liên hệ",
+        offline: "ngoại tuyến, cập nhật thủ công",
+        online: "trực tuyến, tự động cập nhật",
       },
     },
     lists: {
@@ -3672,25 +3584,17 @@ window.languages = {
       github: "Báo lỗi hoặc theo dõi dự án: github.com/jhassan8/crunchyroll-tizen",
       thanks: "Cảm ơn {names} đã đóng góp cho phiên bản này.",
       changes: {
-        design: {
-          title: "Giao diện mới",
-          description: "Mọi màn hình được thiết kế lại để rõ ràng và sắc nét hơn ở mọi độ phân giải. Trang chủ theo nguồn tin hiện tại của Crunchyroll: phim nổi bật, xem tiếp, đề xuất và simulcast.",
+        pause: {
+          title: "Tạm dừng chỉ với một lần nhấn",
+          description: "Khi điều khiển đang ẩn, chỉ cần nhấn OK một lần để tạm dừng và hiện điều khiển.",
         },
-        player: {
-          title: "Trình phát",
-          description: "Ảnh thu nhỏ khi tua, bỏ qua mở đầu, tóm tắt, danh đề và xem trước, tốc độ phát, tùy chọn màn hình và tập tiếp theo trong tầm tay.",
+        back: {
+          title: "Hình ảnh rõ ràng",
+          description: "Nút Quay lại trước tiên ẩn điều khiển và biểu tượng tạm dừng để xem toàn bộ hình ảnh, nhấn lần thứ hai để thoát trình phát. Có thể tắt cả hai tùy chọn trong Cài đặt > Phát lại.",
         },
-        details: {
-          title: "Chi tiết phim",
-          description: "Phim liên quan, các mùa và tập theo âm thanh của phim.",
-        },
-        browse: {
-          title: "Tìm kiếm và duyệt",
-          description: "Tìm kiếm có bộ lọc và phim phổ biến, cùng simulcast theo mùa.",
-        },
-        lists: {
-          title: "Danh sách của tôi và lịch sử",
-          description: "Xóa phim khỏi lịch sử hoặc xóa toàn bộ. Các mục menu mở ngay lập tức.",
+        about: {
+          title: "Giới thiệu",
+          description: "Hiển thị phiên bản đã cài và cho biết đó là bản trực tuyến tự cập nhật hay bản ngoại tuyến.",
         },
       },
     },

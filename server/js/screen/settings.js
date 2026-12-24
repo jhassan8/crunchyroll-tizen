@@ -319,6 +319,14 @@ window.settings = {
     }
   },
 
+  // The online version only installs a loader that takes the app from the
+  // CDN, so it updates by itself; the offline one carries the app inside.
+  isOnline: function () {
+    return Array.prototype.some.call(document.scripts, function (script) {
+      return script.src.indexOf("crunchyroll.min.js") !== -1;
+    });
+  },
+
   aboutHtml: function () {
     var t = function (key) {
       return translate.go("settings.about." + key);
@@ -328,7 +336,9 @@ window.settings = {
       <div class="about">
         <div class="about-name">Crunchyroll</div>
         <div class="about-note">${Shelf.escape(t("unofficial"))}</div>
-        <div class="about-row"><span>${Shelf.escape(t("version"))}</span>${Shelf.escape(changelog.data.version)}</div>
+        <div class="about-row"><span>${Shelf.escape(t("version"))}</span>${Shelf.escape(
+          changelog.data.version + " (" + t(settings.isOnline() ? "online" : "offline") + ")"
+        )}</div>
         <div class="about-row"><span>${Shelf.escape(t("source"))}</span>github.com/jhassan8/crunchyroll-tizen</div>
         <div class="about-row"><span>${Shelf.escape(t("contact"))}</span>github.com/jhassan8/crunchyroll-tizen/issues</div>
       </div>`;

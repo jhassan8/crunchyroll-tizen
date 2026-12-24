@@ -11,3 +11,6 @@ node_modules/
 package-lock.json
 # sdb downloaded by the installers
 /sdb/
+
+# release assets, uploaded to GitHub releases
+/release/
