@@ -78,10 +78,17 @@ window.video = {
   },
 
   // Playback choices of the settings: autoNext (play the next episode when
-  // one ends, on by default) and skipIntro (off by default). With a value
+  // one ends), quickPause (one OK press pauses, instead of first only showing
+  // the controls) and returnHides (Return hides the controls before leaving
+  // the player), on by default, and skipIntro, off by default. With a value
   // it is saved.
   playbackPref: function (name, value) {
-    var defaults = { autoNext: true, skipIntro: false };
+    var defaults = {
+      autoNext: true,
+      skipIntro: false,
+      quickPause: true,
+      returnHides: true,
+    };
     var prefs = session.storage.playback || {};
     if (value === undefined) {
       return prefs[name] === undefined ? defaults[name] : prefs[name];
@@ -281,11 +288,23 @@ window.video = {
           $(".player-settings").show();
           player.resume();
         } else {
-          if (video.next.status) {
-            video.stopNext();
-          } else if (video.speed.state) {
+          var hides = video.playbackPref("returnHides");
+          if (video.speed.state) {
             video.hidePlaySpeed();
             video.showOSD();
+          } else if (
+            video.next.status ||
+            (hides && event.keyCode !== tvKey.KEY_STOP && video.isCovered())
+          ) {
+            video.stopNext();
+            if (hides) {
+              // Return first clears the picture (the controls, the pause sign
+              // and the next episode card) and only then closes the player.
+              // Stop closes it even with the controls on the screen.
+              osd = false;
+              video.hideOSD();
+              $("#video-screen").addClass("clean");
+            }
           } else {
             video.destroy();
           }
@@ -338,7 +357,10 @@ window.video = {
         } else if (video.next.status) {
           clearInterval(video.timers.next);
           video.playNext();
-        } else if (document.getElementById("osd").style.opacity == 1) {
+        } else if (
+          video.playbackPref("quickPause") ||
+          document.getElementById("osd").style.opacity == 1
+        ) {
           player.playPause();
         }
         break;
@@ -934,6 +956,7 @@ window.video = {
       return; // the player closed with this very key
     }
     osd.style.opacity = 1;
+    $("#video-screen").removeClass("clean");
     var progress = osd.querySelector(".progress");
     subtitleRenderer.setBottomLimit(
       progress ? progress.getBoundingClientRect().top : null
@@ -949,6 +972,7 @@ window.video = {
     video.option = false;
     $("#video-screen").removeClass("on-controls");
     $("#setting-options").children().removeClass("selected");
+    clearTimeout(video.timers.osd.object);
     video.timers.osd.object = null;
     var osd = document.getElementById("osd");
     if (!osd) {
@@ -956,6 +980,18 @@ window.video = {
     }
     osd.style.opacity = 0;
     subtitleRenderer.setBottomLimit(null);
+  },
+
+  // The controls are over the picture, or only the pause sign, which stays
+  // when they hide by themselves.
+  isCovered: function () {
+    var button = document.getElementById("osd-icon");
+    return (
+      document.getElementById("osd").style.opacity == 1 ||
+      (button.style.opacity == 1 &&
+        button.classList.contains("pause") &&
+        !$("#video-screen").hasClass("clean"))
+    );
   },
 
   showBTN: function (state, data) {
