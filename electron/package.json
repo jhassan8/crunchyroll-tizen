@@ -1,6 +1,6 @@
 {
   "name": "Crunchyroll",
-  "version": "1.0.0",
+  "version": "1.3.2",
   "description": "Crunchyroll client that uses the TV interface",
   "main": "index.js",
   "scripts": {
@@ -28,7 +28,7 @@
   },
   "keywords": [],
   "devDependencies": {
-    "electron": "github:castlabs/electron-releases#v31.3.0+wvcus",
-    "electron-builder": "^24.13.3"
+    "electron": "github:castlabs/electron-releases#v45.5.0+wvcus",
+    "electron-builder": "^26.18.0"
   }
 }
