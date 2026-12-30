@@ -96,7 +96,7 @@ If videos fail to load, try deleting your config directory and restarting the ap
 To delete the config directory, run the following in terminal:
 
 ```
-rm -rf $HOME/.config/crunchyroll-linux/
+rm -rf $HOME/.config/Crunchyroll
 ```
 
 ## Issues and contributions
