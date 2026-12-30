@@ -10,7 +10,7 @@
   "build": {
     "appId": "com.crunchyroll",
     "electronDownload": {
-      "mirror": "https://github.com/castlabs/electron-releases/releases/download/v"
+      "mirror": "https://github.com/castlabs/electron-releases/releases/download/"
     },
     "productName": "Crunchyroll",
     "files": [

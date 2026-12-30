@@ -8,20 +8,14 @@ on:
   push:
     branches:
       - "master"
+      - "AppImage"
     tags:
       - "v*.*.*"
 
 jobs:
   build_app:
     runs-on: ubuntu-latest
-    container:
-      image: archlinux:latest
     steps:
-      - name: set git global safe directory
-        run: |
-          pacman -Syu git tree zip unzip --noconfirm
-          git config --global --add safe.directory $(realpath .)
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -32,10 +26,7 @@ jobs:
 
       - name: build AppImage
         run: |
-          sh ./electron_build.sh
-          cd electron
-          npm install --ignore-scripts
-          npm run build
+          npm run electron-build
           chmod +x electron/dist/Crunchyroll_v*_linux.AppImage
         continue-on-error: true
 
