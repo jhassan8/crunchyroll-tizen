@@ -2,15 +2,13 @@
 
 Unofficial Crunchyroll client for Samsung Smart TVs (Tizen). It also runs on LG TVs (webOS) and on Linux (Electron).
 
-**[Installation guide](.github/GUIDES/INSTALL.md)** · **[Download the latest release](https://github.com/jhassan8/crunchyroll-tizen/releases/latest)**
-
 > This project is not affiliated with Crunchyroll. Crunchyroll now has an official app in the Samsung store. This one is an independent, open source alternative. A Crunchyroll account is required, and premium content needs a premium account.
 
 ![layouts.gif](https://raw.githubusercontent.com/jhassan8/crunchyroll-tizen/master/layouts.gif)
 
 - [Installation](#Installation)
-  - [Linux Install](#Linux-Install)
-- [Manual Build](#Features)
+- [Linux Install](#Linux-Install)
+- [Features](#Features)
 - [Development](#Development-build-from-source))
 - [LG webOS](#LG-webOS)
 - [Linux App](#Linux-App)
@@ -18,6 +16,8 @@ Unofficial Crunchyroll client for Samsung Smart TVs (Tizen). It also runs on LG 
 - [Issues and contributions](#Issues-and-contributions)
 
 ## Installation
+
+**[Installation guide](.github/GUIDES/INSTALL.md)** · **[Download the latest release](https://github.com/jhassan8/crunchyroll-tizen/releases/latest)**
 
 1. Download `crunchyroll_<version>.zip` from the [latest release](https://github.com/jhassan8/crunchyroll-tizen/releases/latest)
 2. Follow the [installation guide](.github/GUIDES/INSTALL.md). There are three ways to install:
