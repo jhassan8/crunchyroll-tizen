@@ -9,6 +9,7 @@ Unofficial Crunchyroll client for Samsung Smart TVs (Tizen). It also runs on LG 
 ![layouts.gif](https://raw.githubusercontent.com/jhassan8/crunchyroll-tizen/master/layouts.gif)
 
 - [Installation](#Installation)
+  - [Linux Install](#Linux-Install)
 - [Manual Build](#Features)
 - [Development](#Development-build-from-source))
 - [LG webOS](#LG-webOS)
@@ -25,6 +26,10 @@ Unofficial Crunchyroll client for Samsung Smart TVs (Tizen). It also runs on LG 
     - **Samsung's Tizen SDK** for VS Code
 
 The online version updates itself, so you only install it once. For LG TVs and Linux, see [LG webOS](#lg-webos) and [Linux App](#linux-app-experimental).
+
+### Linux Install
+
+Download the latest AppImage from releases, and install it via an AppImage manager like [GearLever](https://flathub.org/en/apps/it.mijorus.gearlever).
 
 ## Features
 

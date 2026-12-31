@@ -3,21 +3,11 @@ const { app, BrowserWindow, ipcMain } = electron;
 const path = require("path");
 
 function createWindow() {
-  let fullscreen = false;
+  let fullscreen = true;
   let fullscreenPreferences = {
-    width: 1920,
-    height: 1080,
     minWidth: 1920,
     minHeight: 1080
   };
-  if (process.env.FULL_SCREEN === "1") {
-    console.log('fullscreen detected')
-    fullscreen = true;
-    fullscreenPreferences = {
-      minWidth: 1920,
-      minHeight: 1080
-    };
-  }
 
   const win = new BrowserWindow({
     fullscreen,
