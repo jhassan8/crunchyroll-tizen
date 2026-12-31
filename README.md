@@ -2,13 +2,22 @@
 
 Unofficial Crunchyroll client for Samsung Smart TVs (Tizen). It also runs on LG TVs (webOS) and on Linux (Electron).
 
-**[Installation guide](.github/GUIDES/INSTALL.md)** · **[Download the latest release](https://github.com/jhassan8/crunchyroll-tizen/releases/latest)**
-
 > This project is not affiliated with Crunchyroll. Crunchyroll now has an official app in the Samsung store. This one is an independent, open source alternative. A Crunchyroll account is required, and premium content needs a premium account.
 
 ![layouts.gif](https://raw.githubusercontent.com/jhassan8/crunchyroll-tizen/master/layouts.gif)
 
+- [Installation](#Installation)
+- [Linux Install](#Linux-Install)
+- [Features](#Features)
+- [Development](#Development-build-from-source))
+- [LG webOS](#LG-webOS)
+- [Linux App](#Linux-App)
+  - [Troubleshooting (Linux)](#troubleshooting-linux)
+- [Issues and contributions](#Issues-and-contributions)
+
 ## Installation
+
+**[Installation guide](.github/GUIDES/INSTALL.md)** · **[Download the latest release](https://github.com/jhassan8/crunchyroll-tizen/releases/latest)**
 
 1. Download `crunchyroll_<version>.zip` from the [latest release](https://github.com/jhassan8/crunchyroll-tizen/releases/latest)
 2. Follow the [installation guide](.github/GUIDES/INSTALL.md). There are three ways to install:
@@ -17,6 +26,10 @@ Unofficial Crunchyroll client for Samsung Smart TVs (Tizen). It also runs on LG 
     - **Samsung's Tizen SDK** for VS Code
 
 The online version updates itself, so you only install it once. For LG TVs and Linux, see [LG webOS](#lg-webos) and [Linux App](#linux-app-experimental).
+
+### Linux Install
+
+Download the latest AppImage from releases, and install it via an AppImage manager like [GearLever](https://flathub.org/en/apps/it.mijorus.gearlever).
 
 ## Features
 
@@ -54,12 +67,42 @@ Required: npm and the [webOS CLI](https://webostv.developer.lge.com/develop/tool
 2. Build: ```npm run webos-build-online``` (or ```npm run webos-build``` for the offline version)
 3. Package, install and run: ```npm run webos-package && npm run webos-install && npm run webos-run```
 
-## Linux App (experimental)
+## Linux App
 
-Required: npm.
+The Linux AppImage has been tested on a few distros so far, including:
 
-- Run: ```npm run electron-run```. There is no hot reloading, so run it again to see changes.
-- Build: ```npm run electron-build```. This creates an AppImage in the `electron/dist` directory.
+- Official SteamOS
+- Bazzite
+
+It should also work on other distros that can run AppImages.
+
+Required: npm
+
+- Run:
+
+```bash
+npm run electron-run
+```
+
+There is no hot reloading, so run it again to see changes.
+
+- Build:
+
+```bash
+npm run electron-build
+```
+
+This creates an AppImage in the `electron/dist` directory.
+
+## Troubleshooting (Linux)
+
+If videos fail to load, try deleting your config directory and restarting the app.
+
+To delete the config directory, run the following in terminal:
+
+```
+rm -rf $HOME/.config/Crunchyroll
+```
 
 ## Issues and contributions
 

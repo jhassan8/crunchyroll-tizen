@@ -9,6 +9,7 @@ dist
 electron/static/build/
 node_modules/
 package-lock.json
+!electron/package-lock.json
 # sdb downloaded by the installers
 /sdb/
 
